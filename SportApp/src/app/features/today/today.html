@@ -1,0 +1,118 @@
+<h1>Bonjour {{ user().name }}</h1>
+
+<div class="actions">
+  <button matIconButton (click)="move(-1)" aria-label="Jour précédent">
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <strong class="date">{{ date() | date: 'EEEE d MMMM y' }}</strong>
+  <button matIconButton (click)="move(1)" aria-label="Jour suivant">
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+  @if (date() !== today) {
+    <button matButton (click)="date.set(today)">Aujourd’hui</button>
+  }
+</div>
+
+@switch (status().state) {
+  @case ('upcoming') {
+    <p>
+      Votre programme « {{ program().name }} » commence le
+      <strong>{{ user().startDate | date: 'd MMMM y' }}</strong>.
+    </p>
+    <button matButton="filled" (click)="date.set(user().startDate)">
+      Voir la première séance
+    </button>
+  }
+  @case ('finished') {
+    <p>
+      Programme « {{ program().name }} » terminé. Bravo ! Faites le bilan dans
+      <a routerLink="/progres">Progrès</a> ou choisissez un nouvel objectif dans
+      <a routerLink="/profil">Profil</a>.
+    </p>
+  }
+  @default {
+    <p>
+      {{ program().name }} · semaine {{ status().week }} / {{ program().durationWeeks }}
+    </p>
+    @if (phase(); as current) {
+      <p class="notice"><strong>{{ current.title }}.</strong> {{ current.advice }}</p>
+    }
+
+    @for (session of sessions(); track session.id) {
+      <mat-card appearance="outlined" class="block">
+        <mat-card-header>
+          <mat-card-title>{{ session.name }}</mat-card-title>
+          <mat-card-subtitle>
+            {{ session.durationMin }} à {{ session.durationMax }} min
+            @if (session.optional) {
+              · facultative
+            }
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (session.kind === 'strength') {
+            <p><strong>Échauffement :</strong> {{ program().warmUp }}</p>
+          }
+          <ul class="exercises">
+            @for (exercise of session.exercises; track exercise.workoutId) {
+              <li>
+                <div>
+                  <strong>{{ exercise.workout.name }}</strong>
+                  @if (session.kind === 'strength') {
+                    <div>
+                      {{ exercise.sets }} × {{ exercise.reps }} · repos {{ exercise.restSeconds }} s
+                    </div>
+                  } @else {
+                    <div>{{ exercise.reps }}</div>
+                  }
+                  <small>{{ exercise.workout.tip }}</small>
+                </div>
+                @if (exercise.workout.type === 'dumbbell') {
+                  <label class="load">
+                    <input
+                      #load
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      [value]="exercise.load ?? ''"
+                      [disabled]="date() > today"
+                      [placeholder]="exercise.lastLoad ?? ''"
+                      (change)="saveLoad(session.id, exercise.workoutId, load)"
+                      [attr.aria-label]="'Charge en kg pour ' + exercise.workout.name"
+                    />
+                    kg
+                  </label>
+                }
+              </li>
+            }
+          </ul>
+          @if (session.kind === 'strength') {
+            <p><strong>Retour au calme :</strong> {{ program().coolDown }}</p>
+          }
+        </mat-card-content>
+        <mat-card-actions>
+          @if (session.done) {
+            <button matButton="tonal" (click)="store.setDone(date(), session.id, false)">
+              <mat-icon>check_circle</mat-icon> Terminée (annuler)
+            </button>
+          } @else {
+            <button
+              matButton="filled"
+              [disabled]="date() > today"
+              (click)="store.setDone(date(), session.id, true)"
+            >
+              Marquer comme terminée
+            </button>
+          }
+        </mat-card-actions>
+      </mat-card>
+    } @empty {
+      <mat-card appearance="outlined" class="block">
+        <mat-card-content>
+          <p>Repos aujourd’hui. Profitez-en pour récupérer (7 à 9 h de sommeil).</p>
+          <a matButton="outlined" routerLink="/progres">Pesée et bilan de la semaine</a>
+        </mat-card-content>
+      </mat-card>
+    }
+  }
+}

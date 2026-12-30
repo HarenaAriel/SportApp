@@ -1,0 +1,104 @@
+<h1>{{ hasProfile() ? 'Mon profil' : 'Bienvenue ! Créez votre profil' }}</h1>
+
+<form [formRoot]="profileForm" novalidate>
+  <h2>Mon objectif</h2>
+  <mat-radio-group [formField]="profileForm.programId" class="grid" aria-label="Objectif">
+    @for (program of catalog().programs; track program.id) {
+      <mat-card appearance="outlined">
+        <mat-card-content>
+          <mat-radio-button [value]="program.id">
+            <strong>{{ program.name }}</strong> · {{ program.durationWeeks }} semaines
+          </mat-radio-button>
+          <p>{{ program.description }}</p>
+        </mat-card-content>
+      </mat-card>
+    }
+  </mat-radio-group>
+
+  <h2>Mes informations</h2>
+  <div class="grid">
+    <mat-form-field>
+      <mat-label>Prénom</mat-label>
+      <input matInput [formField]="profileForm.name" />
+      <mat-error>{{ profileForm.name().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Sexe (pour le calcul des calories)</mat-label>
+      <mat-select [formField]="profileForm.sex">
+        <mat-option value="male">Homme</mat-option>
+        <mat-option value="female">Femme</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Âge</mat-label>
+      <input matInput type="number" [formField]="profileForm.age" />
+      <mat-error>{{ profileForm.age().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Taille</mat-label>
+      <input matInput type="number" [formField]="profileForm.heightCm" />
+      <span matTextSuffix>cm</span>
+      <mat-error>{{ profileForm.heightCm().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Poids actuel</mat-label>
+      <input matInput type="number" step="0.1" [formField]="profileForm.weightKg" />
+      <span matTextSuffix>kg</span>
+      <mat-error>{{ profileForm.weightKg().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Poids visé</mat-label>
+      <input matInput type="number" step="0.1" [formField]="profileForm.targetWeightKg" />
+      <span matTextSuffix>kg</span>
+      <mat-error>{{ profileForm.targetWeightKg().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Tour de taille (facultatif)</mat-label>
+      <input matInput type="number" step="0.5" [formField]="profileForm.waistCm" />
+      <span matTextSuffix>cm</span>
+      <mat-error>{{ profileForm.waistCm().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Activité (entraînement compris)</mat-label>
+      <mat-select [formField]="profileForm.activityLevel">
+        <mat-option value="sedentary">Sédentaire</mat-option>
+        <mat-option value="light">Légère (1 à 3 séances/semaine)</mat-option>
+        <mat-option value="moderate">Modérée (3 à 5 séances/semaine)</mat-option>
+        <mat-option value="active">Élevée (6 à 7 séances/semaine)</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Début du programme</mat-label>
+      <input matInput type="date" [formField]="profileForm.startDate" />
+      <mat-error>{{ profileForm.startDate().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+  </div>
+
+  <p class="notice">{{ catalog().safety }}</p>
+  <button matButton="filled" type="submit">Enregistrer</button>
+</form>
+
+<h2>Mes données</h2>
+<p>Elles restent dans ce navigateur. Exportez-les en JSON pour les sauvegarder.</p>
+<div class="actions">
+  @if (hasProfile()) {
+    <button matButton="outlined" (click)="export()">
+      <mat-icon>download</mat-icon> Exporter
+    </button>
+  }
+  <button matButton="outlined" (click)="file.click()">
+    <mat-icon>upload</mat-icon> Importer
+  </button>
+  <input #file type="file" accept=".json,application/json" hidden (change)="import(file)" />
+  @if (hasProfile()) {
+    <button matButton (click)="reset()"><mat-icon>delete</mat-icon> Tout effacer</button>
+  }
+</div>

@@ -1,0 +1,74 @@
+<h1>Nutrition</h1>
+<p>{{ program().nutrition.summary }}</p>
+
+<div class="stats">
+  <mat-card appearance="outlined">
+    <mat-card-content><strong>{{ targets().calories }}</strong> kcal / jour</mat-card-content>
+  </mat-card>
+  <mat-card appearance="outlined">
+    <mat-card-content><strong>{{ targets().proteinG }} g</strong> protéines</mat-card-content>
+  </mat-card>
+  <mat-card appearance="outlined">
+    <mat-card-content><strong>{{ targets().carbsG }} g</strong> glucides</mat-card-content>
+  </mat-card>
+  <mat-card appearance="outlined">
+    <mat-card-content><strong>{{ targets().fatG }} g</strong> lipides</mat-card-content>
+  </mat-card>
+</div>
+<p class="notice">
+  Estimations (formule de Mifflin-St Jeor, maintien ≈ {{ targets().maintenance }} kcal). Suivez
+  votre évolution 2 à 3 semaines avant d’ajuster.
+</p>
+
+<h2>Menu de la semaine</h2>
+<mat-tab-group [selectedIndex]="todayIndex" mat-stretch-tabs="false">
+  @for (day of menu(); track day.label) {
+    <mat-tab [label]="day.label">
+      <p>Portions × {{ day.factor | number: '1.0-2' }} pour approcher votre objectif.</p>
+      @for (item of day.meals; track $index) {
+        <mat-card appearance="outlined" class="block">
+          <mat-card-content>
+            <small>{{ item.label }}</small>
+            <div><strong>{{ item.food }}</strong></div>
+            <div>
+              {{ item.macros.calories }} kcal · P {{ item.macros.proteinG }} g · G
+              {{ item.macros.carbsG }} g · L {{ item.macros.fatG }} g
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+      <p>
+        <strong>Total :</strong> {{ day.total.calories }} kcal · P {{ day.total.proteinG }} g · G
+        {{ day.total.carbsG }} g · L {{ day.total.fatG }} g
+      </p>
+      @if (day.topUpCalories >= 100) {
+        <p>
+          <strong>Complément :</strong> environ {{ day.topUpCalories }} kcal en glucides et bonnes
+          graisses (riz, pain, fruit, noix…).
+        </p>
+      }
+    </mat-tab>
+  }
+</mat-tab-group>
+
+<h2>Conseils</h2>
+<ul>
+  @for (advice of program().nutrition.advice; track advice) {
+    <li>{{ advice }}</li>
+  }
+</ul>
+
+<h2>Aliments recommandés à Maurice</h2>
+<dl>
+  @for (group of catalog().foodGuide.groups; track group.name) {
+    <dt><strong>{{ group.name }}</strong></dt>
+    <dd>{{ group.foods }}</dd>
+  }
+</dl>
+
+<h2>Repères de portions par repas</h2>
+<ul>
+  @for (item of catalog().foodGuide.portions; track item.name) {
+    <li>{{ item.name }} : {{ item.portion }}</li>
+  }
+</ul>

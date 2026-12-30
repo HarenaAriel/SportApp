@@ -1,0 +1,327 @@
+{
+  "safety": "On ne peut pas cibler la graisse du ventre : le tour de taille diminue avec la perte de graisse globale. Gardez une technique contrôlée et arrêtez en cas de douleur vive, vertige, douleur thoracique ou essoufflement inhabituel. En cas de blessure ou de problème médical, demandez l’avis d’un professionnel.",
+  "workouts": [
+    { "id": "db-squat", "name": "Squat avec haltères", "kind": "squat", "type": "dumbbell", "tip": "Poitrine haute, genoux dans l’axe des pieds." },
+    { "id": "goblet-squat", "name": "Squat goblet", "kind": "squat", "type": "dumbbell", "tip": "Haltère contre la poitrine, descendez entre les genoux." },
+    { "id": "bulgarian-split-squat", "name": "Squat bulgare", "kind": "lunge", "type": "dumbbell", "tip": "Pied arrière surélevé, descendez à la verticale." },
+    { "id": "reverse-lunge", "name": "Fentes arrière", "kind": "lunge", "type": "dumbbell", "tip": "Grand pas en arrière, poussez sur le talon avant." },
+    { "id": "romanian-deadlift", "name": "Soulevé de terre roumain", "kind": "deadlift", "type": "dumbbell", "tip": "Hanches vers l’arrière, dos neutre." },
+    { "id": "glute-bridge", "name": "Pont fessier avec haltère", "kind": "bridge", "type": "dumbbell", "tip": "Serrez les fessiers en haut sans cambrer." },
+    { "id": "hip-thrust", "name": "Hip thrust", "kind": "bridge", "type": "dumbbell", "tip": "Haut du dos en appui sur un support stable." },
+    { "id": "calf-raise", "name": "Mollets debout", "kind": "calf-raise", "type": "dumbbell", "tip": "Amplitude complète, pause en haut." },
+    { "id": "one-arm-row", "name": "Rowing un bras", "kind": "row", "type": "dumbbell", "tip": "Tirez le coude vers la hanche." },
+    { "id": "bent-over-row", "name": "Rowing buste penché", "kind": "row", "type": "dumbbell", "tip": "Dos plat, serrez les omoplates." },
+    { "id": "floor-press", "name": "Développé au sol", "kind": "press", "type": "dumbbell", "tip": "Coudes à environ 45° du buste." },
+    { "id": "floor-fly", "name": "Écarté au sol", "kind": "fly", "type": "dumbbell", "tip": "Coudes légèrement fléchis, mouvement lent." },
+    { "id": "shoulder-press", "name": "Développé épaules", "kind": "press", "type": "dumbbell", "tip": "Abdos gainés, ne cambrez pas." },
+    { "id": "lateral-raise", "name": "Élévations latérales", "kind": "raise", "type": "dumbbell", "tip": "Charge légère, montez jusqu’à l’épaule." },
+    { "id": "reverse-fly", "name": "Oiseau (arrière d’épaule)", "kind": "raise", "type": "dumbbell", "tip": "Buste penché, ouvrez les bras sans élan." },
+    { "id": "biceps-curl", "name": "Curl biceps", "kind": "curl", "type": "dumbbell", "tip": "Coudes fixes le long du corps." },
+    { "id": "hammer-curl", "name": "Curl marteau", "kind": "curl", "type": "dumbbell", "tip": "Paumes face à face." },
+    { "id": "triceps-extension", "name": "Extension triceps au-dessus de la tête", "kind": "extension", "type": "dumbbell", "tip": "Coudes pointés vers le plafond." },
+    { "id": "push-up", "name": "Pompes", "kind": "push-up", "type": "bodyweight", "tip": "Corps aligné ; sur les genoux si nécessaire." },
+    { "id": "close-push-up", "name": "Pompes serrées", "kind": "push-up", "type": "bodyweight", "tip": "Mains rapprochées, coudes près du corps." },
+    { "id": "pike-push-up", "name": "Pompes piquées", "kind": "push-up", "type": "bodyweight", "tip": "Hanches hautes, tête vers le sol." },
+    { "id": "plank", "name": "Gainage planche", "kind": "core", "type": "bodyweight", "tip": "Fessiers et abdos contractés." },
+    { "id": "side-plank", "name": "Gainage latéral", "kind": "core", "type": "bodyweight", "tip": "Hanches hautes et alignées." },
+    { "id": "dead-bug", "name": "Dead bug", "kind": "core", "type": "bodyweight", "tip": "Bas du dos plaqué au sol." },
+    { "id": "superman", "name": "Superman", "kind": "back-extension", "type": "bodyweight", "tip": "Montez doucement, nuque neutre." },
+    { "id": "brisk-walk", "name": "Marche rapide", "kind": "walk", "type": "cardio", "tip": "Vous pouvez parler en phrases courtes." },
+    { "id": "easy-walk", "name": "Marche de récupération", "kind": "walk", "type": "cardio", "tip": "Allure facile et confortable." }
+  ],
+  "nutrition": [
+    { "id": "b-yogurt-oats", "food": "Yaourt grec, avoine, fruits rouges et 15 g de noix", "kind": "laitier", "type": "breakfast", "nutrition": { "calories": 409, "proteinG": 28, "carbsG": 45, "fatG": 13 } },
+    { "id": "b-eggs-toast", "food": "Œufs, pain complet grillé et fruit", "kind": "œufs", "type": "breakfast", "nutrition": { "calories": 417, "proteinG": 26, "carbsG": 40, "fatG": 17 } },
+    { "id": "b-overnight-oats", "food": "Overnight oats au lait, yaourt et banane", "kind": "laitier", "type": "breakfast", "nutrition": { "calories": 397, "proteinG": 24, "carbsG": 55, "fatG": 9 } },
+    { "id": "b-omelette", "food": "Omelette aux légumes, pain complet et fruit", "kind": "œufs", "type": "breakfast", "nutrition": { "calories": 404, "proteinG": 27, "carbsG": 38, "fatG": 16 } },
+    { "id": "b-yogurt-apple", "food": "Yaourt grec, avoine, pomme et cannelle", "kind": "laitier", "type": "breakfast", "nutrition": { "calories": 384, "proteinG": 28, "carbsG": 50, "fatG": 8 } },
+    { "id": "b-eggs-avocado", "food": "Œufs, pain grillé, avocat et fruit", "kind": "œufs", "type": "breakfast", "nutrition": { "calories": 432, "proteinG": 25, "carbsG": 38, "fatG": 20 } },
+    { "id": "b-oats-milk", "food": "Avoine au lait, yaourt, fruits rouges et noix", "kind": "laitier", "type": "breakfast", "nutrition": { "calories": 421, "proteinG": 26, "carbsG": 50, "fatG": 13 } },
+
+    { "id": "l-chicken-rice", "food": "Blanc de poulet, riz, légumes et huile d’olive", "kind": "volaille", "type": "lunch", "nutrition": { "calories": 523, "proteinG": 42, "carbsG": 55, "fatG": 15 } },
+    { "id": "l-tuna-wrap", "food": "Wrap au thon, salade et sauce au yaourt", "kind": "poisson", "type": "lunch", "nutrition": { "calories": 478, "proteinG": 40, "carbsG": 48, "fatG": 14 } },
+    { "id": "l-pasta-salad", "food": "Restes de pâtes au poulet et salade", "kind": "volaille", "type": "lunch", "nutrition": { "calories": 492, "proteinG": 38, "carbsG": 58, "fatG": 12 } },
+    { "id": "l-chicken-bowl", "food": "Bol de riz au poulet, haricots rouges, légumes et salsa", "kind": "volaille", "type": "lunch", "nutrition": { "calories": 523, "proteinG": 44, "carbsG": 62, "fatG": 11 } },
+    { "id": "l-chili-salad", "food": "Restes de chili et salade", "kind": "viande", "type": "lunch", "nutrition": { "calories": 475, "proteinG": 40, "carbsG": 45, "fatG": 15 } },
+    { "id": "l-sandwich", "food": "Sandwich thon ou poulet et bâtonnets de légumes", "kind": "poisson", "type": "lunch", "nutrition": { "calories": 440, "proteinG": 38, "carbsG": 45, "fatG": 12 } },
+    { "id": "l-burger-bowl", "food": "Bol burger avec riz et légumes", "kind": "viande", "type": "lunch", "nutrition": { "calories": 512, "proteinG": 40, "carbsG": 52, "fatG": 16 } },
+    { "id": "l-dholl-puri", "food": "Dholl puri aux œufs et haricots, salade, peu de sauce", "kind": "œufs", "type": "lunch", "nutrition": { "calories": 460, "proteinG": 28, "carbsG": 60, "fatG": 12 } },
+
+    { "id": "d-beef-potatoes", "food": "Bœuf maigre, pommes de terre, haricots verts et salade", "kind": "viande", "type": "dinner", "nutrition": { "calories": 493, "proteinG": 40, "carbsG": 45, "fatG": 17 } },
+    { "id": "d-chicken-pasta", "food": "Pâtes au poulet ou à la dinde, sauce tomate et légumes", "kind": "volaille", "type": "dinner", "nutrition": { "calories": 515, "proteinG": 42, "carbsG": 62, "fatG": 11 } },
+    { "id": "d-baked-fish", "food": "Poisson au four, riz et légumes rôtis", "kind": "poisson", "type": "dinner", "nutrition": { "calories": 488, "proteinG": 40, "carbsG": 55, "fatG": 12 } },
+    { "id": "d-chili", "food": "Chili de dinde ou bœuf maigre avec riz", "kind": "viande", "type": "dinner", "nutrition": { "calories": 514, "proteinG": 42, "carbsG": 55, "fatG": 14 } },
+    { "id": "d-chicken-curry", "food": "Cari poulet, riz et brèdes", "kind": "volaille", "type": "dinner", "nutrition": { "calories": 523, "proteinG": 42, "carbsG": 55, "fatG": 15 } },
+    { "id": "d-burger", "food": "Burger de bœuf ou dinde, pommes de terre et salade", "kind": "viande", "type": "dinner", "nutrition": { "calories": 522, "proteinG": 40, "carbsG": 50, "fatG": 18 } },
+    { "id": "d-roast-chicken", "food": "Poulet rôti, pommes de terre et légumes", "kind": "volaille", "type": "dinner", "nutrition": { "calories": 483, "proteinG": 42, "carbsG": 45, "fatG": 15 } },
+    { "id": "d-lentil-stew", "food": "Ragoût de lentilles, pommes de terre, légumes et yaourt", "kind": "végétarien", "type": "dinner", "nutrition": { "calories": 444, "proteinG": 28, "carbsG": 65, "fatG": 8 } },
+
+    { "id": "s-cottage-fruit", "food": "Fromage cottage et fruit", "kind": "laitier", "type": "snack", "nutrition": { "calories": 196, "proteinG": 18, "carbsG": 22, "fatG": 4 } },
+    { "id": "s-greek-yogurt", "food": "Yaourt grec", "kind": "laitier", "type": "snack", "nutrition": { "calories": 156, "proteinG": 18, "carbsG": 12, "fatG": 4 } },
+    { "id": "s-eggs-fruit", "food": "Œufs durs et fruit", "kind": "œufs", "type": "snack", "nutrition": { "calories": 243, "proteinG": 14, "carbsG": 22, "fatG": 11 } },
+    { "id": "s-smoothie", "food": "Smoothie protéiné au lait et fruits rouges", "kind": "laitier", "type": "snack", "nutrition": { "calories": 278, "proteinG": 28, "carbsG": 28, "fatG": 6 } },
+    { "id": "s-yogurt-nuts", "food": "Yaourt grec et noix", "kind": "laitier", "type": "snack", "nutrition": { "calories": 245, "proteinG": 20, "carbsG": 12, "fatG": 13 } },
+    { "id": "s-fruit-yogurt", "food": "Fruit et yaourt riche en protéines", "kind": "laitier", "type": "snack", "nutrition": { "calories": 219, "proteinG": 18, "carbsG": 30, "fatG": 3 } },
+    { "id": "s-milk-banana", "food": "Lait et banane", "kind": "laitier", "type": "snack", "nutrition": { "calories": 245, "proteinG": 10, "carbsG": 40, "fatG": 5 } },
+    { "id": "s-chickpeas", "food": "Pois chiches rôtis", "kind": "végétarien", "type": "snack", "nutrition": { "calories": 205, "proteinG": 10, "carbsG": 30, "fatG": 5 } }
+  ],
+  "programs": [
+    {
+      "id": "lose-fat",
+      "name": "Perdre du gras",
+      "description": "Réduire la masse grasse et le tour de taille tout en gagnant en force : 3 séances complètes et 3 marches par semaine.",
+      "durationWeeks": 12,
+      "warmUp": "5 min : marche sur place, rotations d’épaules, charnières de hanches, squats au poids du corps et mobilité douce.",
+      "coolDown": "3 à 5 min de mobilité douce. Visez aussi 6 000 pas par jour, puis progressivement 8 000 à 10 000.",
+      "phases": [
+        { "fromWeek": 1, "toWeek": 2, "title": "Apprentissage", "advice": "Apprenez les mouvements. 2 séries par exercice suffisent.", "maxSets": 2 },
+        { "fromWeek": 3, "toWeek": 4, "title": "Régularité", "advice": "Installez la routine et atteignez 3 séries avec les répétitions indiquées." },
+        { "fromWeek": 5, "toWeek": 8, "title": "Progression", "advice": "Quand toutes les séries sont réussies avec une bonne technique, augmentez légèrement la charge, sinon ajoutez des répétitions ou ralentissez." },
+        { "fromWeek": 9, "toWeek": 11, "title": "Consolidation", "advice": "Continuez la progression sans sacrifier la technique." },
+        { "fromWeek": 12, "toWeek": 12, "title": "Bilan", "advice": "Gardez une bonne technique, comparez avec la semaine 1 et évitez les charges maximales." }
+      ],
+      "sessions": [
+        {
+          "id": "lf-full-a", "name": "Corps complet A", "kind": "strength", "days": [1], "durationMin": 30, "durationMax": 45,
+          "exercises": [
+            { "workoutId": "db-squat", "sets": 3, "reps": "12", "restSeconds": 90 },
+            { "workoutId": "one-arm-row", "sets": 3, "reps": "12 par côté", "restSeconds": 90 },
+            { "workoutId": "floor-press", "sets": 3, "reps": "10-12", "restSeconds": 90 },
+            { "workoutId": "romanian-deadlift", "sets": 3, "reps": "12", "restSeconds": 90 },
+            { "workoutId": "plank", "sets": 3, "reps": "30 s", "restSeconds": 60 }
+          ]
+        },
+        {
+          "id": "lf-walk-tue", "name": "Marche rapide", "kind": "cardio", "days": [2], "durationMin": 25, "durationMax": 35,
+          "exercises": [{ "workoutId": "brisk-walk", "sets": 1, "reps": "25-35 min" }]
+        },
+        {
+          "id": "lf-full-b", "name": "Corps complet B", "kind": "strength", "days": [3], "durationMin": 30, "durationMax": 45,
+          "exercises": [
+            { "workoutId": "reverse-lunge", "sets": 3, "reps": "10 par jambe", "restSeconds": 90 },
+            { "workoutId": "shoulder-press", "sets": 3, "reps": "10", "restSeconds": 90 },
+            { "workoutId": "glute-bridge", "sets": 3, "reps": "15", "restSeconds": 60 },
+            { "workoutId": "biceps-curl", "sets": 3, "reps": "12", "restSeconds": 60 },
+            { "workoutId": "dead-bug", "sets": 3, "reps": "10 par côté", "restSeconds": 60 }
+          ]
+        },
+        {
+          "id": "lf-walk-thu", "name": "Marche de récupération", "kind": "recovery", "days": [4], "durationMin": 20, "durationMax": 30,
+          "exercises": [{ "workoutId": "easy-walk", "sets": 1, "reps": "20-30 min" }]
+        },
+        {
+          "id": "lf-full-c", "name": "Corps complet C", "kind": "strength", "days": [5], "durationMin": 30, "durationMax": 45,
+          "exercises": [
+            { "workoutId": "goblet-squat", "sets": 3, "reps": "12", "restSeconds": 90 },
+            { "workoutId": "romanian-deadlift", "sets": 3, "reps": "12", "restSeconds": 90 },
+            { "workoutId": "bent-over-row", "sets": 3, "reps": "12", "restSeconds": 90 },
+            { "workoutId": "shoulder-press", "sets": 3, "reps": "10", "restSeconds": 90 },
+            { "workoutId": "push-up", "sets": 3, "reps": "8-12", "restSeconds": 60 },
+            { "workoutId": "side-plank", "sets": 3, "reps": "20-30 s par côté", "restSeconds": 60 }
+          ]
+        },
+        {
+          "id": "lf-walk-sat", "name": "Cardio : marche rapide", "kind": "cardio", "days": [6], "durationMin": 30, "durationMax": 45,
+          "exercises": [{ "workoutId": "brisk-walk", "sets": 1, "reps": "30-45 min" }]
+        }
+      ],
+      "nutrition": {
+        "summary": "Déficit calorique modéré et riche en protéines pour perdre du gras en préservant le muscle.",
+        "calorieAdjustment": -450,
+        "proteinPerKg": 1.8,
+        "fatPerKg": 0.8,
+        "advice": [
+          "Une source de protéines à chaque repas : 25 à 40 g par repas, 15 à 25 g en collation.",
+          "1 à 2 portions de légumes au déjeuner et au dîner, des fruits chaque jour.",
+          "Mesurez l’huile, les sauces et les en-cas caloriques.",
+          "Préférez grillé, au four, bouilli ou vapeur plutôt que frit.",
+          "Limitez boissons sucrées, fritures, pâtisseries et alcool.",
+          "Pas de régime extrême. Ajustez seulement après 2 à 3 semaines de suivi."
+        ],
+        "weeklyMenu": [
+          { "breakfast": "b-yogurt-oats", "lunch": "l-chicken-rice", "dinner": "d-beef-potatoes", "snacks": ["s-cottage-fruit"] },
+          { "breakfast": "b-eggs-toast", "lunch": "l-tuna-wrap", "dinner": "d-chicken-pasta", "snacks": ["s-greek-yogurt"] },
+          { "breakfast": "b-overnight-oats", "lunch": "l-pasta-salad", "dinner": "d-baked-fish", "snacks": ["s-eggs-fruit"] },
+          { "breakfast": "b-omelette", "lunch": "l-chicken-bowl", "dinner": "d-chili", "snacks": ["s-smoothie"] },
+          { "breakfast": "b-yogurt-apple", "lunch": "l-chili-salad", "dinner": "d-chicken-curry", "snacks": ["s-cottage-fruit"] },
+          { "breakfast": "b-eggs-avocado", "lunch": "l-sandwich", "dinner": "d-burger", "snacks": ["s-yogurt-nuts"] },
+          { "breakfast": "b-oats-milk", "lunch": "l-burger-bowl", "dinner": "d-roast-chicken", "snacks": ["s-fruit-yogurt"] }
+        ]
+      }
+    },
+    {
+      "id": "build-muscle",
+      "name": "Prendre du muscle",
+      "description": "Gagner de la masse musculaire avec 4 séances haut / bas du corps et un léger surplus calorique.",
+      "durationWeeks": 16,
+      "warmUp": "5 à 8 min de mobilité, puis 1 à 2 séries légères avant le premier exercice.",
+      "coolDown": "3 à 5 min d’étirements doux. Dormez 7 à 9 heures.",
+      "phases": [
+        { "fromWeek": 1, "toWeek": 3, "title": "Base technique", "advice": "Gardez 2 à 3 répétitions en réserve à chaque série." },
+        { "fromWeek": 4, "toWeek": 7, "title": "Volume", "advice": "Augmentez les répétitions, puis la charge. Gardez 1 à 2 répétitions en réserve." },
+        { "fromWeek": 8, "toWeek": 8, "title": "Décharge", "advice": "Semaine allégée : 2 séries et charges réduites pour récupérer.", "maxSets": 2 },
+        { "fromWeek": 9, "toWeek": 15, "title": "Intensification", "advice": "Progressez chaque semaine et ralentissez la descente (2 à 3 secondes)." },
+        { "fromWeek": 16, "toWeek": 16, "title": "Décharge et bilan", "advice": "Allégez, puis comparez vos charges et mesures avec la semaine 1.", "maxSets": 2 }
+      ],
+      "sessions": [
+        {
+          "id": "bm-upper-a", "name": "Haut du corps A", "kind": "strength", "days": [1], "durationMin": 45, "durationMax": 60,
+          "exercises": [
+            { "workoutId": "floor-press", "sets": 4, "reps": "8-12", "restSeconds": 120 },
+            { "workoutId": "one-arm-row", "sets": 4, "reps": "8-12 par côté", "restSeconds": 120 },
+            { "workoutId": "shoulder-press", "sets": 3, "reps": "8-12", "restSeconds": 90 },
+            { "workoutId": "lateral-raise", "sets": 3, "reps": "12-15", "restSeconds": 60 },
+            { "workoutId": "biceps-curl", "sets": 3, "reps": "10-12", "restSeconds": 60 },
+            { "workoutId": "triceps-extension", "sets": 3, "reps": "10-12", "restSeconds": 60 }
+          ]
+        },
+        {
+          "id": "bm-lower-a", "name": "Bas du corps A", "kind": "strength", "days": [2], "durationMin": 45, "durationMax": 60,
+          "exercises": [
+            { "workoutId": "goblet-squat", "sets": 4, "reps": "8-12", "restSeconds": 120 },
+            { "workoutId": "romanian-deadlift", "sets": 4, "reps": "8-12", "restSeconds": 120 },
+            { "workoutId": "reverse-lunge", "sets": 3, "reps": "10 par jambe", "restSeconds": 90 },
+            { "workoutId": "calf-raise", "sets": 4, "reps": "12-20", "restSeconds": 60 },
+            { "workoutId": "plank", "sets": 3, "reps": "30-45 s", "restSeconds": 60 }
+          ]
+        },
+        {
+          "id": "bm-upper-b", "name": "Haut du corps B", "kind": "strength", "days": [4], "durationMin": 45, "durationMax": 60,
+          "exercises": [
+            { "workoutId": "push-up", "sets": 4, "reps": "8-15", "restSeconds": 90 },
+            { "workoutId": "bent-over-row", "sets": 4, "reps": "8-12", "restSeconds": 120 },
+            { "workoutId": "floor-fly", "sets": 3, "reps": "10-15", "restSeconds": 75 },
+            { "workoutId": "reverse-fly", "sets": 3, "reps": "12-15", "restSeconds": 60 },
+            { "workoutId": "hammer-curl", "sets": 3, "reps": "10-12", "restSeconds": 60 },
+            { "workoutId": "close-push-up", "sets": 3, "reps": "8-12", "restSeconds": 60 }
+          ]
+        },
+        {
+          "id": "bm-lower-b", "name": "Bas du corps B", "kind": "strength", "days": [5], "durationMin": 45, "durationMax": 60,
+          "exercises": [
+            { "workoutId": "bulgarian-split-squat", "sets": 3, "reps": "8-12 par jambe", "restSeconds": 90 },
+            { "workoutId": "hip-thrust", "sets": 4, "reps": "10-15", "restSeconds": 90 },
+            { "workoutId": "db-squat", "sets": 3, "reps": "10-12", "restSeconds": 120 },
+            { "workoutId": "romanian-deadlift", "sets": 3, "reps": "10-12", "restSeconds": 120 },
+            { "workoutId": "dead-bug", "sets": 3, "reps": "10 par côté", "restSeconds": 60 }
+          ]
+        }
+      ],
+      "nutrition": {
+        "summary": "Léger surplus calorique et protéines réparties sur la journée pour construire du muscle.",
+        "calorieAdjustment": 250,
+        "proteinPerKg": 1.8,
+        "fatPerKg": 0.9,
+        "advice": [
+          "Répartissez les protéines sur 4 à 5 prises par jour.",
+          "Placez des glucides 1 à 3 heures avant et après l’entraînement.",
+          "Visez une prise de poids lente : environ 0,25 à 0,5 % du poids par semaine.",
+          "Deux collations par jour facilitent le surplus sans repas trop lourds."
+        ],
+        "weeklyMenu": [
+          { "breakfast": "b-oats-milk", "lunch": "l-chicken-bowl", "dinner": "d-beef-potatoes", "snacks": ["s-smoothie", "s-milk-banana"] },
+          { "breakfast": "b-eggs-toast", "lunch": "l-chicken-rice", "dinner": "d-chicken-pasta", "snacks": ["s-yogurt-nuts", "s-fruit-yogurt"] },
+          { "breakfast": "b-overnight-oats", "lunch": "l-dholl-puri", "dinner": "d-baked-fish", "snacks": ["s-smoothie", "s-eggs-fruit"] },
+          { "breakfast": "b-omelette", "lunch": "l-burger-bowl", "dinner": "d-chili", "snacks": ["s-milk-banana", "s-cottage-fruit"] },
+          { "breakfast": "b-yogurt-oats", "lunch": "l-pasta-salad", "dinner": "d-chicken-curry", "snacks": ["s-smoothie", "s-chickpeas"] },
+          { "breakfast": "b-eggs-avocado", "lunch": "l-tuna-wrap", "dinner": "d-burger", "snacks": ["s-yogurt-nuts", "s-milk-banana"] },
+          { "breakfast": "b-oats-milk", "lunch": "l-chicken-rice", "dinner": "d-roast-chicken", "snacks": ["s-smoothie", "s-fruit-yogurt"] }
+        ]
+      }
+    },
+    {
+      "id": "musculation",
+      "name": "Musculation seule",
+      "description": "Se concentrer sur la force et le travail musculaire (pousser / tirer / jambes), sans cardio, à calories de maintien.",
+      "durationWeeks": 8,
+      "warmUp": "5 à 8 min de mobilité, puis 2 séries de montée en charge avant le premier exercice.",
+      "coolDown": "3 à 5 min d’étirements doux.",
+      "phases": [
+        { "fromWeek": 1, "toWeek": 2, "title": "Adaptation", "advice": "Trouvez vos charges de travail avec 2 à 3 répétitions en réserve." },
+        { "fromWeek": 3, "toWeek": 7, "title": "Surcharge progressive", "advice": "Ajoutez une répétition ou un peu de charge à chaque séance, avec 1 à 2 répétitions en réserve." },
+        { "fromWeek": 8, "toWeek": 8, "title": "Décharge et bilan", "advice": "Allégez la semaine et comparez vos charges avec la semaine 1.", "maxSets": 2 }
+      ],
+      "sessions": [
+        {
+          "id": "mu-push", "name": "Pousser", "kind": "strength", "days": [1], "durationMin": 45, "durationMax": 60,
+          "exercises": [
+            { "workoutId": "floor-press", "sets": 4, "reps": "6-10", "restSeconds": 150 },
+            { "workoutId": "shoulder-press", "sets": 4, "reps": "6-10", "restSeconds": 150 },
+            { "workoutId": "floor-fly", "sets": 3, "reps": "10-12", "restSeconds": 90 },
+            { "workoutId": "lateral-raise", "sets": 3, "reps": "12-15", "restSeconds": 60 },
+            { "workoutId": "triceps-extension", "sets": 3, "reps": "8-12", "restSeconds": 90 },
+            { "workoutId": "close-push-up", "sets": 2, "reps": "8-15", "restSeconds": 90 }
+          ]
+        },
+        {
+          "id": "mu-pull", "name": "Tirer", "kind": "strength", "days": [3], "durationMin": 45, "durationMax": 60,
+          "exercises": [
+            { "workoutId": "one-arm-row", "sets": 4, "reps": "8-10 par côté", "restSeconds": 150 },
+            { "workoutId": "bent-over-row", "sets": 3, "reps": "8-10", "restSeconds": 120 },
+            { "workoutId": "reverse-fly", "sets": 3, "reps": "12-15", "restSeconds": 60 },
+            { "workoutId": "biceps-curl", "sets": 3, "reps": "8-12", "restSeconds": 90 },
+            { "workoutId": "hammer-curl", "sets": 3, "reps": "10-12", "restSeconds": 90 },
+            { "workoutId": "superman", "sets": 3, "reps": "12", "restSeconds": 60 }
+          ]
+        },
+        {
+          "id": "mu-legs", "name": "Jambes et abdos", "kind": "strength", "days": [5], "durationMin": 45, "durationMax": 60,
+          "exercises": [
+            { "workoutId": "goblet-squat", "sets": 4, "reps": "8-10", "restSeconds": 150 },
+            { "workoutId": "romanian-deadlift", "sets": 4, "reps": "8-10", "restSeconds": 150 },
+            { "workoutId": "bulgarian-split-squat", "sets": 3, "reps": "8-10 par jambe", "restSeconds": 120 },
+            { "workoutId": "hip-thrust", "sets": 3, "reps": "10-12", "restSeconds": 90 },
+            { "workoutId": "calf-raise", "sets": 4, "reps": "12-15", "restSeconds": 60 },
+            { "workoutId": "side-plank", "sets": 3, "reps": "30 s par côté", "restSeconds": 60 }
+          ]
+        },
+        {
+          "id": "mu-full", "name": "Corps complet léger", "kind": "strength", "days": [6], "durationMin": 30, "durationMax": 45, "optional": true,
+          "exercises": [
+            { "workoutId": "db-squat", "sets": 3, "reps": "10", "restSeconds": 90 },
+            { "workoutId": "push-up", "sets": 3, "reps": "8-15", "restSeconds": 90 },
+            { "workoutId": "bent-over-row", "sets": 3, "reps": "10", "restSeconds": 90 },
+            { "workoutId": "pike-push-up", "sets": 3, "reps": "6-10", "restSeconds": 90 },
+            { "workoutId": "plank", "sets": 3, "reps": "45 s", "restSeconds": 60 }
+          ]
+        }
+      ],
+      "nutrition": {
+        "summary": "Calories de maintien avec assez de protéines pour soutenir la force.",
+        "calorieAdjustment": 0,
+        "proteinPerKg": 1.6,
+        "fatPerKg": 0.9,
+        "advice": [
+          "Mangez à votre niveau de maintien et surveillez votre poids chaque semaine.",
+          "Une source de protéines à chaque repas.",
+          "Prenez une collation riche en glucides avant les grosses séances.",
+          "Buvez de l’eau avant, pendant et après l’entraînement."
+        ],
+        "weeklyMenu": [
+          { "breakfast": "b-eggs-toast", "lunch": "l-chicken-rice", "dinner": "d-baked-fish", "snacks": ["s-milk-banana", "s-chickpeas"] },
+          { "breakfast": "b-yogurt-oats", "lunch": "l-dholl-puri", "dinner": "d-chicken-curry", "snacks": ["s-smoothie", "s-chickpeas"] },
+          { "breakfast": "b-overnight-oats", "lunch": "l-tuna-wrap", "dinner": "d-beef-potatoes", "snacks": ["s-fruit-yogurt", "s-milk-banana"] },
+          { "breakfast": "b-omelette", "lunch": "l-chicken-bowl", "dinner": "d-lentil-stew", "snacks": ["s-yogurt-nuts", "s-milk-banana"] },
+          { "breakfast": "b-oats-milk", "lunch": "l-sandwich", "dinner": "d-chili", "snacks": ["s-smoothie", "s-chickpeas"] },
+          { "breakfast": "b-eggs-avocado", "lunch": "l-burger-bowl", "dinner": "d-chicken-pasta", "snacks": ["s-eggs-fruit", "s-chickpeas"] },
+          { "breakfast": "b-yogurt-apple", "lunch": "l-chicken-rice", "dinner": "d-roast-chicken", "snacks": ["s-cottage-fruit", "s-milk-banana"] }
+        ]
+      }
+    }
+  ],
+  "foodGuide": {
+    "groups": [
+      { "name": "Protéines maigres", "foods": "Poulet, thon, dorade, fruits de mer, œufs, bœuf maigre, dinde, yaourt grec, fromage cottage, tofu, lentilles, pois chiches, haricots" },
+      { "name": "Glucides", "foods": "Riz (complet), pommes de terre, patates douces, avoine, pain complet, roti complet, pâtes, maïs, banane plantain, légumineuses" },
+      { "name": "Légumes", "foods": "Brèdes, épinards, chou, carottes, chouchou, giraumon, haricots verts, tomate, concombre, aubergine, poivrons, brocoli, chou-fleur" },
+      { "name": "Fruits", "foods": "Banane, papaye, ananas, mangue, goyave, agrumes, pastèque, fruit de la passion, avocat" },
+      { "name": "Bonnes graisses", "foods": "Avocat, noix non salées, cacahuètes, graines, huile d’olive, de colza ou de tournesol en quantité mesurée" }
+    ],
+    "portions": [
+      { "name": "Protéines maigres", "portion": "1 à 2 paumes" },
+      { "name": "Glucides", "portion": "1 poignée en coupe" },
+      { "name": "Légumes", "portion": "1 à 2 poings" },
+      { "name": "Graisses", "portion": "1 pouce" }
+    ]
+  }
+}
