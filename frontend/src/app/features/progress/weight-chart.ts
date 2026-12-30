@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { Measurement } from '../../core/models/profile.model';
+import { Measurement } from '@shared/profile.model';
 
 const WIDTH = 600;
 const HEIGHT = 200;

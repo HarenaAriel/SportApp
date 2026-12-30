@@ -2,7 +2,7 @@ import { Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ProfileStore } from '../../core/data/profile.store';
-import { Exercise, Session, SessionExercise } from '../../core/models/catalog.model';
+import { Exercise, Session, SessionExercise } from '@shared/catalog.model';
 import { Illustration } from '../../shared/illustration/illustration';
 
 export interface SessionView extends Session {

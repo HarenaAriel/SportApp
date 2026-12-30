@@ -1,16 +1,25 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { CatalogStore } from '../../core/data/catalog.store';
 import { ProfileStore } from '../../core/data/profile.store';
-import { BMI_LABELS } from '../../core/domain/bmi';
-import { phaseFor, programStatus, toIsoDate, WEEKDAYS, weekdayOf } from '../../core/domain/schedule';
-import { PhaseKind } from '../../core/models/catalog.model';
+import { BMI_LABELS } from '../../core/labels';
+import {
+  phaseFor,
+  programStatus,
+  setsFor,
+  toIsoDate,
+  WEEKDAYS,
+  weekdayOf,
+} from '../../core/domain/schedule';
+import { PhaseKind } from '@shared/catalog.model';
 import { Illustration } from '../../shared/illustration/illustration';
 import { StatTile } from '../../shared/stat-tile/stat-tile';
+import { DayDialog, DayDialogData, DaySession } from './day-dialog';
 
 const PHASE_TITLES: Record<PhaseKind, string> = {
   learning: 'Apprentissage',
@@ -36,6 +45,7 @@ const PHASE_TITLES: Record<PhaseKind, string> = {
 })
 export class Program {
   private readonly catalog = inject(CatalogStore);
+  private readonly dialog = inject(MatDialog);
   protected readonly profiles = inject(ProfileStore);
 
   protected readonly sources = this.catalog.catalog().sources;
@@ -59,13 +69,15 @@ export class Program {
       day: index + 1,
       sessions: this.plan()
         .sessions.filter((s) => s.days.includes(index + 1))
-        .map((session) => ({
-          ...session,
-          exercises: session.exercises.map((item) => ({
-            ...item,
-            exercise: this.catalog.exercise(item.exerciseId),
-          })),
-        })),
+        .map(
+          (session): DaySession => ({
+            ...session,
+            exercises: session.exercises.map((item) => ({
+              ...item,
+              exercise: this.catalog.exercise(item.exerciseId),
+            })),
+          }),
+        ),
     })),
   );
 
@@ -81,4 +93,26 @@ export class Program {
       current: phase === current,
     }));
   });
+
+  protected openDay(label: string, sessions: DaySession[]): void {
+    const { week } = this.status();
+    const phase = phaseFor(this.plan().phases, week);
+    this.dialog.open<DayDialog, DayDialogData>(DayDialog, {
+      data: {
+        label,
+        // Show what to do this week, as the lighter phases have fewer sets.
+        sessions: sessions.map((session) => ({
+          ...session,
+          exercises: session.exercises.map((e) => ({ ...e, sets: setsFor(e, phase) })),
+        })),
+        warmUp: this.goal().warmUp,
+        coolDown: this.goal().coolDown,
+        setsNote: phase?.maxSets
+          ? `Semaine ${week} : volume allégé, ${phase.maxSets} séries au maximum.`
+          : null,
+      },
+      width: '640px',
+      maxWidth: '95vw',
+    });
+  }
 }

@@ -1,4 +1,4 @@
-import type { BmiCategory } from '../models/profile.model';
+import type { BmiCategory } from '@shared/profile.model';
 
 export const MIN_HEALTHY_BMI = 18.5;
 

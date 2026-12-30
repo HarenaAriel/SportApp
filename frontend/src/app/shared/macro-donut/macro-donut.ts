@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { Macros } from '../../core/models/catalog.model';
+import { Macros } from '@shared/catalog.model';
 
 /** Calories split between protein, carbohydrates and fat. */
 @Component({

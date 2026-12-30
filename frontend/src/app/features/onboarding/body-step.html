@@ -1,3 +1,5 @@
+<h4>Profile information</h4>
+
 <div class="form-grid">
   <mat-form-field appearance="outline">
     <mat-label>Sexe</mat-label>
@@ -53,9 +55,3 @@
     </mat-select>
   </mat-form-field>
 </div>
-
-<p aria-live="polite">
-  @if (bmi(); as result) {
-    <span class="chip">IMC {{ result.value.toLocaleString('fr') }} · {{ result.label }}</span>
-  }
-</p>

@@ -58,7 +58,7 @@ export class MeasurementForm {
       submission: {
         action: async () => {
           const { date, weightKg, waistCm } = this.model();
-          if (await this.profiles.saveMeasurement({ date, weightKg: weightKg!, waistCm })) {
+          if (await this.profiles.saveMeasurement(date, { weightKg: weightKg!, waistCm })) {
             this.measurementForm().reset(this.empty());
           }
         },

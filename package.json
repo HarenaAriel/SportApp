@@ -1,0 +1,25 @@
+{
+  "name": "sport-app",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "start": "concurrently -k -n api,web -c cyan,magenta \"npm run dev -w backend\" \"npm start -w frontend\"",
+    "build": "npm run build -w frontend",
+    "start:prod": "npm run start:prod -w backend",
+    "test": "npm test --workspaces",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck -w backend",
+    "data:import": "npm run data:import -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "packageManager": "npm@11.19.0"
+}

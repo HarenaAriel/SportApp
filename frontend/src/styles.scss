@@ -1,5 +1,11 @@
 @use './styles/theme';
 
+// Fonts and icons are bundled from the installed packages, wherever npm places them.
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import 'material-icons/iconfont/round.css';
+
 :root {
   --app-gradient: linear-gradient(135deg, #4f46e5 0%, #4338ca 55%, #312e81 100%);
   --app-accent: #e8684a;

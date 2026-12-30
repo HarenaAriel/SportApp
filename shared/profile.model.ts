@@ -49,7 +49,6 @@ export interface Plan {
   /** Explains how the program was adapted to this person. */
   notes: string[];
 }
-
 export interface Measurement {
   date: string;
   weightKg: number;
@@ -73,6 +72,6 @@ export interface Profile {
   plan: Plan;
   measurements: Measurement[];
   sessionLogs: SessionLog[];
+  /** Reminders validated on the given day, so they are not shown again that day. */
+  acknowledgedReminders?: { date: string; ids: string[] };
 }
-
-export type NewProfile = Omit<Profile, 'id' | 'createdAt'>;

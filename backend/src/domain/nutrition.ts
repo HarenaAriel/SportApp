@@ -1,6 +1,7 @@
-import type { Food, Goal, Macros, Meal, MenuDay } from '../models/catalog.model';
-import type { ActivityLevel, BodyInfo, DailyTargets, Sex } from '../models/profile.model';
-import { bmi, MIN_HEALTHY_BMI, weightAtBmi } from './bmi';
+import type { MenuDayView } from '@shared/api.model';
+import type { Catalog, Food, Goal, Macros, Meal, MenuDay } from '@shared/catalog.model';
+import type { ActivityLevel, BodyInfo, DailyTargets, Plan, Sex } from '@shared/profile.model';
+import { bmi, MIN_HEALTHY_BMI, weightAtBmi } from './bmi.ts';
 
 const ACTIVITY_FACTOR: Record<ActivityLevel, number> = {
   sedentary: 1.2,
@@ -78,4 +79,31 @@ export function mealIds(day: MenuDay): string[] {
 export function portionFactor(target: Macros, menu: Macros): number {
   const ratio = Math.min(target.calories / menu.calories, (1.1 * target.proteinG) / menu.proteinG);
   return Math.min(1.6, Math.max(0.7, Math.floor(ratio * 20) / 20));
+}
+
+/** Below this gap, the difference with the calorie target is not worth a top-up. */
+const TOP_UP_THRESHOLD = 100;
+
+/** The plan's week with each meal's ingredients and nutrients scaled to the person. */
+export function buildMenu(plan: Plan, catalog: Catalog): MenuDayView[] {
+  const foods = new Map(catalog.foods.map((f) => [f.id, f]));
+  const meals = new Map(catalog.meals.map((m) => [m.id, m]));
+
+  return plan.menu.map((day) => {
+    const dayMeals = mealIds(day).map((id) => {
+      const meal = meals.get(id)!;
+      return {
+        type: meal.type,
+        name: meal.name,
+        macros: mealMacros(meal, foods, day.factor),
+        ingredients: meal.items.map((item) => ({
+          name: foods.get(item.foodId)!.name,
+          grams: Math.round((item.grams * day.factor) / 5) * 5,
+        })),
+      };
+    });
+    const total = sumMacros(dayMeals.map((m) => m.macros));
+    const gap = Math.round((plan.targets.calories - total.calories) / 10) * 10;
+    return { meals: dayMeals, total, topUpCalories: gap >= TOP_UP_THRESHOLD ? gap : 0 };
+  });
 }

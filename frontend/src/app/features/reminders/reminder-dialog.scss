@@ -1,0 +1,65 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background: var(--app-gradient);
+  color: #fff;
+
+  > mat-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 36px;
+  }
+
+  h2 {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font-weight: 700;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  p {
+    margin: 0;
+    opacity: 0.85;
+  }
+
+  p::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+ul {
+  margin: 0;
+  padding: 8px 0 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  gap: 16px;
+  padding: 12px 0;
+
+  & + li {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  > mat-icon {
+    flex: none;
+    color: var(--app-accent);
+  }
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+mat-dialog-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 24px 16px;
+}

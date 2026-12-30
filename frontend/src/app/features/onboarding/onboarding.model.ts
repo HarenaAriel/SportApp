@@ -1,5 +1,5 @@
-import { GoalId } from '../../core/models/catalog.model';
-import { ActivityLevel, Experience, Sex } from '../../core/models/profile.model';
+import { GoalId } from '@shared/catalog.model';
+import { ActivityLevel, Experience, Sex } from '@shared/profile.model';
 
 export interface OnboardingModel {
   sex: Sex;

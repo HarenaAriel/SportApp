@@ -10,28 +10,32 @@
         <app-body-step [form]="form" />
         <div class="row">
           <a matButton routerLink="/">Annuler</a>
-          <button matButton="filled" matStepperNext [disabled]="!bodyValid()" (click)="prepareGoal()">
+          <button matButton="filled" [disabled]="!bodyValid()" (click)="continueToGoal(stepper)">
             Continuer
           </button>
         </div>
       </mat-step>
 
-      <mat-step label="Votre objectif" [completed]="goalValid()">
-        <ng-template matStepContent>
-          <app-goal-step [form]="form" (goalSelected)="selectGoal($event)" />
+      <mat-step label="Votre objectif" [completed]="preview() !== null">
+        @if (options(); as available) {
+          <app-goal-step [form]="form" [options]="available" (goalSelected)="selectGoal($event)" />
           <div class="row">
             <button matButton matStepperPrevious>Retour</button>
-            <button matButton="filled" matStepperNext [disabled]="!goalValid()">
+            <button
+              matButton="filled"
+              [disabled]="!goalValid()"
+              (click)="continueToSummary(stepper)"
+            >
               Calculer mon programme
             </button>
           </div>
-        </ng-template>
+        }
       </mat-step>
 
       <mat-step label="Votre programme">
-        @if (result(); as value) {
-          <app-plan-summary [plan]="value.plan" [settings]="value.goal" />
-          <div class="row">
+        @if (preview(); as plan) {
+          <app-plan-summary [plan]="plan" [settings]="goal()" />
+          <div class="row" style="margin-top: 1rem;">
             <button matButton matStepperPrevious>Modifier</button>
             <button matButton="filled" (click)="save()">
               <mat-icon>check</mat-icon> Valider et commencer

@@ -8,7 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CatalogStore } from '../../core/data/catalog.store';
 import { ProfileStore } from '../../core/data/profile.store';
-import { Profile } from '../../core/models/profile.model';
+import { Profile } from '@shared/profile.model';
 import { confirm } from '../../shared/confirm-dialog/confirm-dialog';
 
 export type LaunchChoice = { type: 'open'; id: string } | { type: 'create'; name: string };

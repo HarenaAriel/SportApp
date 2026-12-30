@@ -1,12 +1,18 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { firstValueFrom } from 'rxjs';
-import type { Measurement, NewProfile, Profile, SessionLog } from '../models/profile.model';
-import { DatabaseService } from './database.service';
+import { firstValueFrom, Observable } from 'rxjs';
+import type {
+  AcknowledgeRequest,
+  CreateProfileRequest,
+  MeasurementRequest,
+  ProgramRequest,
+} from '@shared/api.model';
+import type { Profile, SessionLog } from '@shared/profile.model';
+import { ApiService } from './api.service';
 
 @Injectable({ providedIn: 'root' })
 export class ProfileStore {
-  private readonly database = inject(DatabaseService);
+  private readonly api = inject(ApiService);
   private readonly snackBar = inject(MatSnackBar);
 
   private readonly items = signal<Profile[]>([]);
@@ -16,9 +22,7 @@ export class ProfileStore {
   readonly profiles = this.items.asReadonly();
   readonly active = computed(() => this.items().find((p) => p.id === this.activeId()) ?? null);
   /** Oldest first. */
-  readonly measurements = computed(() =>
-    [...(this.active()?.measurements ?? [])].sort((a, b) => a.date.localeCompare(b.date)),
-  );
+  readonly measurements = computed(() => this.active()?.measurements ?? []);
   readonly currentWeightKg = computed(
     () => this.measurements().at(-1)?.weightKg ?? this.active()?.body.weightKg ?? 0,
   );
@@ -30,40 +34,39 @@ export class ProfileStore {
   );
 
   async load(): Promise<void> {
-    this.items.set(await firstValueFrom(this.database.readProfiles()));
+    this.items.set(await firstValueFrom(this.api.readProfiles()));
   }
 
   select(id: string | null): void {
     this.activeId.set(id);
   }
 
-  async create(profile: NewProfile): Promise<Profile> {
-    const created = await firstValueFrom(this.database.createProfile(profile));
+  async create(request: CreateProfileRequest): Promise<Profile> {
+    const created = await firstValueFrom(this.api.createProfile(request));
     this.items.update((items) => [...items, created]);
     return created;
   }
 
   async remove(id: string): Promise<void> {
-    await firstValueFrom(this.database.deleteProfile(id));
+    await firstValueFrom(this.api.deleteProfile(id));
     this.items.update((items) => items.filter((p) => p.id !== id));
     if (this.activeId() === id) this.activeId.set(null);
   }
 
-  saveMeasurement(measurement: Measurement): Promise<boolean> {
-    return this.update((profile) => ({
-      ...profile,
-      measurements: [
-        ...profile.measurements.filter((m) => m.date !== measurement.date),
-        measurement,
-      ],
-    }));
+  acknowledgeReminders(profileId: string, request: AcknowledgeRequest): Promise<boolean> {
+    return this.save((id) => this.api.acknowledgeReminders(id, request), profileId);
+  }
+
+  updateProgram(request: ProgramRequest): Promise<boolean> {
+    return this.save((id) => this.api.updateProgram(id, request));
+  }
+
+  saveMeasurement(date: string, values: MeasurementRequest): Promise<boolean> {
+    return this.save((id) => this.api.saveMeasurement(id, date, values));
   }
 
   removeMeasurement(date: string): Promise<boolean> {
-    return this.update((profile) => ({
-      ...profile,
-      measurements: profile.measurements.filter((m) => m.date !== date),
-    }));
+    return this.save((id) => this.api.removeMeasurement(id, date));
   }
 
   sessionLog(date: string, sessionId: string): SessionLog | undefined {
@@ -71,16 +74,13 @@ export class ProfileStore {
   }
 
   setDone(date: string, sessionId: string, done: boolean): Promise<boolean> {
-    return this.updateLog(date, sessionId, (log) => ({ ...log, done }));
+    return this.save((id) => this.api.updateSession(id, date, sessionId, { done }));
   }
 
   setLoad(date: string, sessionId: string, exerciseId: string, kg: number | null) {
-    return this.updateLog(date, sessionId, (log) => {
-      const loads = { ...log.loads };
-      if (kg === null) delete loads[exerciseId];
-      else loads[exerciseId] = kg;
-      return { ...log, loads };
-    });
+    return this.save((id) =>
+      this.api.updateSession(id, date, sessionId, { loads: { [exerciseId]: kg } }),
+    );
   }
 
   lastLoad(exerciseId: string, before: string): number | undefined {
@@ -89,39 +89,25 @@ export class ProfileStore {
       .sort((a, b) => b.date.localeCompare(a.date))[0]?.loads[exerciseId];
   }
 
-  /** Applies a change to the active profile at once, then saves it to the database. */
-  update(change: (profile: Profile) => Profile): Promise<boolean> {
-    const current = this.active();
-    if (!current) return Promise.resolve(false);
+  /** Sends a change for a profile and keeps the version the server returns. */
+  private save(
+    request: (profileId: string) => Observable<Profile>,
+    id = this.activeId(),
+  ): Promise<boolean> {
+    if (!id) return Promise.resolve(false);
 
-    const next = change(current);
-    this.items.update((items) => items.map((p) => (p.id === next.id ? next : p)));
-
-    // Writes are sent in order so an older state can never overwrite a newer one.
+    // Requests are sent in order so an older response never replaces a newer one.
     const result = this.writes.then(async () => {
       try {
-        await firstValueFrom(this.database.updateProfile(next));
+        const saved = await firstValueFrom(request(id));
+        this.items.update((items) => items.map((p) => (p.id === saved.id ? saved : p)));
         return true;
       } catch {
         this.snackBar.open('Enregistrement impossible. Vérifiez que le serveur tourne.', 'OK');
-        await this.load().catch(() => undefined);
         return false;
       }
     });
     this.writes = result;
     return result;
-  }
-
-  private updateLog(date: string, sessionId: string, change: (log: SessionLog) => SessionLog) {
-    const log = change(
-      this.sessionLog(date, sessionId) ?? { date, sessionId, done: false, loads: {} },
-    );
-    return this.update((profile) => ({
-      ...profile,
-      sessionLogs: [
-        ...profile.sessionLogs.filter((l) => l.date !== date || l.sessionId !== sessionId),
-        log,
-      ],
-    }));
   }
 }

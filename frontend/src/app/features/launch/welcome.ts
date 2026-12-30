@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ProfileStore } from '../../core/data/profile.store';
+import { ReminderService } from '../reminders/reminder.service';
 import { LaunchChoice, ProfilePickerDialog } from './profile-picker-dialog';
 
 @Component({
@@ -28,6 +29,7 @@ export class Welcome implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly profiles = inject(ProfileStore);
+  private readonly reminders = inject(ReminderService);
 
   ngOnInit(): void {
     this.profiles.select(null);
@@ -46,6 +48,7 @@ export class Welcome implements OnInit {
     if (choice?.type === 'open') {
       this.profiles.select(choice.id);
       await this.router.navigateByUrl('/programme');
+      await this.reminders.notify(choice.id);
     } else if (choice?.type === 'create') {
       await this.router.navigate(['/profil/nouveau'], { queryParams: { name: choice.name } });
     }

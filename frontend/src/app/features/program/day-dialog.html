@@ -1,0 +1,57 @@
+<h2 mat-dialog-title class="title">{{ data.label }}</h2>
+
+<mat-dialog-content>
+  @for (session of data.sessions; track session.id) {
+    <section>
+      <header class="row">
+        <h3>{{ session.name }}</h3>
+        <span class="chip">
+          <mat-icon aria-hidden="true">timer</mat-icon>
+          {{ session.durationMin }}–{{ session.durationMax }} min
+        </span>
+        @if (session.optional) {
+          <span class="chip">Facultatif</span>
+        }
+      </header>
+
+      @if (session.kind === 'strength') {
+        @if (data.setsNote) {
+          <p class="note">{{ data.setsNote }}</p>
+        }
+        <p class="muted"><strong>Échauffement :</strong> {{ data.warmUp }}</p>
+      }
+
+      <ul>
+        @for (item of session.exercises; track item.exerciseId) {
+          <li>
+            <app-illustration [kind]="item.exercise.kind" />
+            <div>
+              <strong>{{ item.exercise.name }}</strong>
+              <div class="volume">
+                @if (session.kind === 'strength') {
+                  {{ item.sets }} × {{ item.reps }} · repos {{ item.restSeconds }} s
+                } @else {
+                  {{ item.reps }}
+                }
+              </div>
+              <div class="muted">{{ item.exercise.muscles }}</div>
+              <ol>
+                @for (step of item.exercise.instructions; track step) {
+                  <li>{{ step }}</li>
+                }
+              </ol>
+            </div>
+          </li>
+        }
+      </ul>
+
+      @if (session.kind === 'strength') {
+        <p class="muted"><strong>Retour au calme :</strong> {{ data.coolDown }}</p>
+      }
+    </section>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton="filled" mat-dialog-close>Fermer</button>
+</mat-dialog-actions>

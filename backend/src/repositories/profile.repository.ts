@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import type { Database } from '../../src/app/core/models/database.model.ts';
-import type { NewProfile, Profile } from '../../src/app/core/models/profile.model.ts';
-import { HttpError } from '../http/http-error.ts';
-import type { JsonDatabase } from './json-database.ts';
+import type { Catalog } from '@shared/catalog.model';
+import type { Profile } from '@shared/profile.model';
+import type { Database } from '../database/database.model.ts';
+import type { JsonDatabase } from '../database/json-database.ts';
+import { ConflictError, NotFoundError } from '../errors.ts';
+
+export type ProfileDraft = Omit<Profile, 'id' | 'createdAt'>;
 
 const sameName = (a: string, b: string) => a.localeCompare(b, 'fr', { sensitivity: 'base' }) === 0;
 
@@ -13,26 +16,40 @@ export class ProfileRepository {
     this.database = database;
   }
 
+  async catalog(): Promise<Catalog> {
+    return (await this.database.read()).catalog;
+  }
+
   async list(): Promise<Profile[]> {
     return (await this.database.read()).profiles;
   }
 
-  create(profile: NewProfile): Promise<Profile> {
+  async get(id: string): Promise<{ profile: Profile; catalog: Catalog }> {
+    const database = await this.database.read();
+    return { profile: database.profiles[this.indexOf(database, id)], catalog: database.catalog };
+  }
+
+  create(name: string, build: (catalog: Catalog) => ProfileDraft): Promise<Profile> {
     return this.database.update((database) => {
-      this.assertNameAvailable(database, profile.name);
-      const created = { ...profile, id: randomUUID(), createdAt: new Date().toISOString() };
-      database.profiles.push(created);
-      return created;
+      if (database.profiles.some((p) => sameName(p.name, name))) {
+        throw new ConflictError('Ce nom est déjà utilisé');
+      }
+      const profile = {
+        ...build(database.catalog),
+        id: randomUUID(),
+        createdAt: new Date().toISOString(),
+      };
+      database.profiles.push(profile);
+      return profile;
     });
   }
 
-  replace(id: string, profile: Profile): Promise<Profile> {
+  /** Applies `change` to the latest stored version, so concurrent edits are not lost. */
+  update(id: string, change: (profile: Profile, catalog: Catalog) => Profile): Promise<Profile> {
     return this.database.update((database) => {
       const index = this.indexOf(database, id);
-      this.assertNameAvailable(database, profile.name, id);
-      const saved = { ...profile, id, createdAt: database.profiles[index].createdAt };
-      database.profiles[index] = saved;
-      return saved;
+      database.profiles[index] = change(database.profiles[index], database.catalog);
+      return database.profiles[index];
     });
   }
 
@@ -44,13 +61,7 @@ export class ProfileRepository {
 
   private indexOf(database: Database, id: string): number {
     const index = database.profiles.findIndex((p) => p.id === id);
-    if (index < 0) throw new HttpError(404, 'Profil introuvable');
+    if (index < 0) throw new NotFoundError('Profil introuvable');
     return index;
-  }
-
-  private assertNameAvailable(database: Database, name: string, ownId?: string): void {
-    if (database.profiles.some((p) => p.id !== ownId && sameName(p.name, name))) {
-      throw new HttpError(409, 'Ce nom est déjà utilisé');
-    }
   }
 }

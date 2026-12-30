@@ -1,22 +1,26 @@
-import { Component, computed, inject, input, linkedSignal, OnInit } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  OnInit,
+} from '@angular/core';
 import { form, max, min, required, validate } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatStepperModule } from '@angular/material/stepper';
+import { MatStepper, MatStepperModule } from '@angular/material/stepper';
 import { Router, RouterLink } from '@angular/router';
-import { CatalogStore } from '../../core/data/catalog.store';
+import { firstValueFrom } from 'rxjs';
+import { GoalOptionsResponse } from '@shared/api.model';
+import { GoalId } from '@shared/catalog.model';
+import { BodyInfo, GoalSettings, Plan } from '@shared/profile.model';
+import { ApiService } from '../../core/data/api.service';
 import { ProfileStore } from '../../core/data/profile.store';
-import { bmi } from '../../core/domain/bmi';
-import {
-  buildPlan,
-  isGoalAvailable,
-  suggestedTargetWeight,
-  targetWeightError,
-} from '../../core/domain/plan-builder';
 import { nextMonday, toIsoDate } from '../../core/domain/schedule';
-import { GoalId } from '../../core/models/catalog.model';
-import { BodyInfo, GoalSettings } from '../../core/models/profile.model';
+import { ReminderService } from '../reminders/reminder.service';
 import { BodyStep } from './body-step';
 import { GoalStep } from './goal-step';
 import { OnboardingModel } from './onboarding.model';
@@ -36,10 +40,12 @@ import { PlanSummary } from './plan-summary';
   templateUrl: './onboarding.html',
 })
 export class Onboarding implements OnInit {
-  private readonly catalog = inject(CatalogStore);
+  private readonly api = inject(ApiService);
   private readonly profiles = inject(ProfileStore);
+  private readonly reminders = inject(ReminderService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   /** Name typed in the launch dialog, from the query string. */
   readonly name = input<string>();
@@ -67,39 +73,31 @@ export class Onboarding implements OnInit {
     max(path.weightKg, 300, { message: 'Maximum 300 kg' });
     min(path.waistCm, 40, { message: 'Minimum 40 cm' });
     max(path.waistCm, 200, { message: 'Maximum 200 cm' });
-    validate(path.goalId, ({ value, valueOf }) => {
-      const height = valueOf(path.heightCm);
-      const weight = valueOf(path.weightKg);
-      return height && weight && !isGoalAvailable(value(), bmi(weight, height))
+    validate(path.goalId, ({ value }) =>
+      this.option(value())?.available === false
         ? { kind: 'unavailable', message: 'Objectif non disponible' }
-        : undefined;
-    });
+        : undefined,
+    );
     required(path.targetWeightKg, {
       message: 'Le poids visé est requis',
       when: ({ valueOf }) => valueOf(path.goalId) !== 'musculation',
     });
     validate(path.targetWeightKg, ({ value, valueOf }) => {
       const target = value();
-      const height = valueOf(path.heightCm);
-      const weight = valueOf(path.weightKg);
-      if (!target || !height || !weight) return undefined;
-      const message = targetWeightError(valueOf(path.goalId), weight, height, target);
-      return message ? { kind: 'target', message } : undefined;
+      const range = this.option(valueOf(path.goalId))?.target;
+      if (target === null || !range) return undefined;
+      if (target < range.min) return { kind: 'target', message: range.minMessage };
+      if (target > range.max) return { kind: 'target', message: range.maxMessage };
+      return undefined;
     });
     required(path.startDate, { message: 'La date de début est requise' });
   });
 
-  protected readonly bodyValid = computed(() =>
-    [this.form.age, this.form.heightCm, this.form.weightKg, this.form.waistCm].every((field) =>
-      field().valid(),
-    ),
-  );
-  protected readonly goalValid = computed(() => this.bodyValid() && this.form().valid());
-
-  protected readonly result = computed(() => {
-    if (!this.goalValid()) return null;
+  private readonly body = computed<BodyInfo | null>(() => {
+    const fields = [this.form.age, this.form.heightCm, this.form.weightKg, this.form.waistCm];
+    if (!fields.every((field) => field().valid())) return null;
     const value = this.model();
-    const body: BodyInfo = {
+    return {
       sex: value.sex,
       age: value.age!,
       heightCm: value.heightCm!,
@@ -108,66 +106,110 @@ export class Onboarding implements OnInit {
       activityLevel: value.activityLevel,
       experience: value.experience,
     };
-    const goal: GoalSettings = {
-      goalId: value.goalId,
-      targetWeightKg: value.goalId === 'musculation' ? null : value.targetWeightKg,
-      startDate: value.startDate,
-    };
-    return { body, goal, plan: buildPlan(body, goal, this.catalog.catalog()) };
   });
+  protected readonly bodyValid = computed(() => this.body() !== null);
+
+  protected readonly goal = computed<GoalSettings>(() => {
+    const { goalId, targetWeightKg, startDate } = this.model();
+    return {
+      goalId,
+      targetWeightKg: goalId === 'musculation' ? null : targetWeightKg,
+      startDate,
+    };
+  });
+
+  // Server answers are discarded as soon as the values they were computed from change.
+  // The keys are computed signals so that an unchanged value does not reset the answer.
+  private readonly bodyKey = computed(() => JSON.stringify(this.body()));
+  private readonly planKey = computed(() => JSON.stringify([this.body(), this.goal()]));
+  protected readonly options = linkedSignal<string, GoalOptionsResponse | null>({
+    source: this.bodyKey,
+    computation: () => null,
+  });
+  protected readonly preview = linkedSignal<string, Plan | null>({
+    source: this.planKey,
+    computation: () => null,
+  });
+  protected readonly goalValid = computed(() => this.options() !== null && this.form().valid());
 
   ngOnInit(): void {
     if (!this.editing() && !this.name()?.trim()) this.router.navigateByUrl('/');
   }
 
   protected selectGoal(goalId: GoalId): void {
-    const { heightCm, weightKg } = this.model();
     this.model.update((value) => ({
       ...value,
       goalId,
-      targetWeightKg: suggestedTargetWeight(goalId, weightKg!, heightCm!),
+      targetWeightKg: this.option(goalId)?.suggestedTargetKg ?? null,
     }));
   }
 
-  /** Proposes a goal and target weight that suit the measurements just entered. */
-  protected prepareGoal(): void {
-    const { goalId, targetWeightKg, heightCm, weightKg } = this.model();
-    if (!heightCm || !weightKg) return;
-    if (!isGoalAvailable(goalId, bmi(weightKg, heightCm))) this.selectGoal('build-muscle');
+  /** Asks which goals suit the measurements, then moves to the goal step. */
+  protected async continueToGoal(stepper: MatStepper): Promise<void> {
+    const body = this.body();
+    if (!body) return;
+    const options = await this.request(firstValueFrom(this.api.goalOptions(body)));
+    if (!options) return;
+    this.options.set(options);
+
+    const { goalId, targetWeightKg } = this.model();
+    if (this.option(goalId)?.available === false) this.selectGoal('build-muscle');
     else if (targetWeightKg === null) this.selectGoal(goalId);
+    this.next(stepper);
+  }
+
+  protected async continueToSummary(stepper: MatStepper): Promise<void> {
+    const body = this.body();
+    if (!body || !this.goalValid()) return;
+    const request = this.api.previewPlan({ body, goal: this.goal() });
+    const plan = await this.request(firstValueFrom(request));
+    if (!plan) return;
+    this.preview.set(plan);
+    this.next(stepper);
   }
 
   protected async save(): Promise<void> {
-    const result = this.result();
-    if (!result || this.saving) return;
+    const body = this.body();
+    if (!body || !this.preview() || this.saving) return;
     this.saving = true;
 
-    const { body, goal, plan } = result;
-    const measurement = { date: toIsoDate(), weightKg: body.weightKg, waistCm: body.waistCm };
+    const program = { body, goal: this.goal(), date: toIsoDate() };
     try {
       if (this.editing()) {
-        const changed =
-          body.weightKg !== this.profiles.currentWeightKg() ||
-          body.waistCm !== this.profiles.currentWaistCm();
-        if (!(await this.profiles.update((p) => ({ ...p, body, goal, plan })))) return;
-        if (changed) await this.profiles.saveMeasurement(measurement);
+        if (!(await this.profiles.updateProgram(program))) return;
+        await this.router.navigateByUrl('/programme');
       } else {
-        const profile = await this.profiles.create({
-          name: this.name()!.trim(),
-          body,
-          goal,
-          plan,
-          measurements: [measurement],
-          sessionLogs: [],
-        });
+        const profile = await this.request(
+          this.profiles.create({ ...program, name: this.name()!.trim() }),
+        );
+        if (!profile) return;
         this.profiles.select(profile.id);
+        await this.router.navigateByUrl('/programme');
+        await this.reminders.notify(profile.id);
       }
-      await this.router.navigateByUrl('/programme');
-    } catch (error) {
-      const message = (error as { error?: { message?: string } }).error?.message;
-      this.snackBar.open(message ?? 'Enregistrement impossible', 'OK');
     } finally {
       this.saving = false;
+    }
+  }
+
+  private option(goalId: GoalId) {
+    return this.options()?.goals.find((o) => o.goalId === goalId);
+  }
+
+  private next(stepper: MatStepper): void {
+    // The step must be marked complete before a linear stepper lets us leave it.
+    this.changeDetector.detectChanges();
+    stepper.next();
+  }
+
+  /** Shows the server's message when a request fails. */
+  private async request<T>(result: Promise<T>): Promise<T | null> {
+    try {
+      return await result;
+    } catch (error) {
+      const message = (error as { error?: { message?: string } }).error?.message;
+      this.snackBar.open(message ?? 'Le serveur ne répond pas', 'OK');
+      return null;
     }
   }
 

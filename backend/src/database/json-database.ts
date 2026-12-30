@@ -1,5 +1,5 @@
 import { readFile, rename, writeFile } from 'node:fs/promises';
-import type { Database } from '../../src/app/core/models/database.model.ts';
+import type { Database } from './database.model.ts';
 
 const RENAME_ATTEMPTS = 8;
 

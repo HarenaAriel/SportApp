@@ -25,6 +25,43 @@ mat-progress-bar {
     font-weight: 700;
   }
 
+  // The day's button stretches over the whole card, so clicking anywhere opens it.
+  &.clickable {
+    position: relative;
+    transition: transform 0.2s;
+
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .open {
+    all: unset;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    cursor: pointer;
+
+    mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+      color: var(--mat-sys-primary);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--mat-sys-corner-large);
+    }
+
+    &:focus-visible::after {
+      outline: 3px solid var(--mat-sys-primary);
+    }
+  }
+
   .session {
     flex-wrap: nowrap;
   }

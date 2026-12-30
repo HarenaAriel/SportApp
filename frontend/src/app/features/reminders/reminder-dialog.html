@@ -1,0 +1,32 @@
+<header class="header">
+  <mat-icon aria-hidden="true">notifications_active</mat-icon>
+  <div>
+    <h2 mat-dialog-title>Vos rappels</h2>
+    <p>{{ data.date | date: 'EEEE d MMMM' }}</p>
+  </div>
+</header>
+
+<mat-dialog-content>
+  <ul>
+    @for (reminder of data.reminders; track reminder.id) {
+      <li>
+        <mat-icon aria-hidden="true">{{ reminder.icon }}</mat-icon>
+        <div>
+          <strong>{{ reminder.title }}</strong>
+          <p>{{ reminder.message }}</p>
+        </div>
+      </li>
+    }
+  </ul>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (hasSession) {
+    <button matButton [disabled]="saving()" (click)="validate('open-session')">
+      Valider et voir la séance
+    </button>
+  }
+  <button matButton="filled" [disabled]="saving()" (click)="validate('validated')">
+    <mat-icon>check</mat-icon> Valider
+  </button>
+</mat-dialog-actions>

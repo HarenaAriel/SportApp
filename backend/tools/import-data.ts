@@ -1,9 +1,9 @@
 // Refreshes the catalog in Data.json from public sources. Profiles are left untouched.
 // Usage: npm run data:import   (set FDC_API_KEY to avoid the low DEMO_KEY rate limit)
 import { readFile, writeFile } from 'node:fs/promises';
-import type { Database } from '../src/app/core/models/database.model.ts';
+import type { Database } from '../src/database/database.model.ts';
 
-const DATA_FILE = new URL('../Data.json', import.meta.url);
+const DATA_FILE = new URL('../../Data.json', import.meta.url);
 const USDA_URL = 'https://api.nal.usda.gov/fdc/v1/foods';
 const EXERCISES_URL =
   'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json';

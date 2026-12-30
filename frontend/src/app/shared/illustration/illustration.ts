@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { MovementKind } from '../../core/models/catalog.model';
+import { MovementKind } from '@shared/catalog.model';
 
 @Component({
   selector: 'app-illustration',

@@ -1,6 +1,16 @@
-.editorconfig
+# Node
+node_modules/
+dist/
+.angular/
+coverage/
+Data.json.tmp
+
+# Personal documents, never publish
+Healthy Lifestyle.pdf
+
 # Visual Studio
 .vs/
+.vscode/
 *.suo
 *.user
 *.userosscache

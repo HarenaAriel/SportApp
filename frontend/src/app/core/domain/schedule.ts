@@ -1,5 +1,5 @@
-import type { Session, SessionExercise } from '../models/catalog.model';
-import type { Phase } from '../models/profile.model';
+import type { Session, SessionExercise } from '@shared/catalog.model';
+import type { Phase } from '@shared/profile.model';
 
 // Dates are local calendar days as 'YYYY-MM-DD'; arithmetic is done in UTC to ignore DST.
 const DAY_MS = 86_400_000;

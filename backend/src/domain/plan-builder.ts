@@ -1,7 +1,8 @@
-import type { Catalog, Exercise, Goal, GoalId, Session } from '../models/catalog.model';
-import type { BodyInfo, Experience, GoalSettings, Phase, Plan } from '../models/profile.model';
-import { bmi, BMI_LABELS, bmiCategory, MIN_HEALTHY_BMI, weightAtBmi } from './bmi';
-import { dailyTargets, mealIds, mealMacros, portionFactor, sumMacros } from './nutrition';
+import type { GoalOption } from '@shared/api.model';
+import type { Catalog, Exercise, Goal, GoalId, Session } from '@shared/catalog.model';
+import type { BodyInfo, Experience, GoalSettings, Phase, Plan } from '@shared/profile.model';
+import { bmi, BMI_LABELS, bmiCategory, MIN_HEALTHY_BMI, weightAtBmi } from './bmi.ts';
+import { dailyTargets, mealIds, mealMacros, portionFactor, sumMacros } from './nutrition.ts';
 
 /** Weekly body-weight change used to size a program. */
 const WEEKLY_LOSS_RATE = 0.005;
@@ -21,21 +22,28 @@ export function suggestedTargetWeight(goalId: GoalId, weightKg: number, heightCm
   return Math.round(weightKg > healthy ? Math.max(weightKg * 0.9, healthy) : weightKg);
 }
 
-/** Returns why a target weight is not acceptable, or null when it is. */
-export function targetWeightError(
+/** Accepted target weights for a goal, or null when the goal has none. */
+export function targetRange(
   goalId: GoalId,
   weightKg: number,
   heightCm: number,
-  targetKg: number,
-): string | null {
+): GoalOption['target'] {
   if (goalId === 'lose-fat') {
-    const minimum = Math.ceil(weightAtBmi(MIN_HEALTHY_BMI, heightCm));
-    if (targetKg < minimum) return `Visez au moins ${minimum} kg (IMC 18,5)`;
-    if (targetKg > weightKg) return 'Pour perdre du gras, visez au plus votre poids actuel';
+    const min = Math.ceil(weightAtBmi(MIN_HEALTHY_BMI, heightCm));
+    return {
+      min,
+      max: weightKg,
+      minMessage: `Visez au moins ${min} kg (IMC 18,5)`,
+      maxMessage: 'Pour perdre du gras, visez au plus votre poids actuel',
+    };
   }
   if (goalId === 'build-muscle') {
-    if (targetKg < weightKg) return 'Pour prendre du muscle, visez au moins votre poids actuel';
-    if (targetKg > weightKg * 1.2) return 'Visez au plus 20 % de plus que votre poids actuel';
+    return {
+      min: weightKg,
+      max: Math.round(weightKg * 12) / 10,
+      minMessage: 'Pour prendre du muscle, visez au moins votre poids actuel',
+      maxMessage: 'Visez au plus 20 % de plus que votre poids actuel',
+    };
   }
   return null;
 }

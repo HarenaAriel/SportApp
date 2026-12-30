@@ -53,10 +53,24 @@
 
   <section class="section">
     <h2>Votre semaine</h2>
+    <p class="muted">Cliquez sur un jour pour voir comment faire chaque exercice.</p>
     <div class="grid">
       @for (day of week(); track day.day) {
-        <article class="surface day" [class.today]="day.day === todayIndex">
-          <h3>{{ day.label }}</h3>
+        <article
+          class="surface day"
+          [class.today]="day.day === todayIndex"
+          [class.clickable]="day.sessions.length"
+        >
+          <h3>
+            @if (day.sessions.length) {
+              <button type="button" class="open" (click)="openDay(day.label, day.sessions)">
+                {{ day.label }}
+                <mat-icon aria-hidden="true">open_in_full</mat-icon>
+              </button>
+            } @else {
+              {{ day.label }}
+            }
+          </h3>
           @for (session of day.sessions; track session.id) {
             <div class="row session">
               <app-illustration [kind]="session.exercises[0].exercise.kind" />

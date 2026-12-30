@@ -7,7 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { CatalogStore } from '../../core/data/catalog.store';
 import { ProfileStore } from '../../core/data/profile.store';
-import { BMI_LABELS } from '../../core/domain/bmi';
+import { BMI_LABELS } from '../../core/labels';
 import { confirm } from '../../shared/confirm-dialog/confirm-dialog';
 
 const ACTIVITY_LABELS = {

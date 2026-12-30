@@ -1,9 +1,9 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { CatalogStore } from '../../core/data/catalog.store';
-import { BMI_LABELS } from '../../core/domain/bmi';
+import { BMI_LABELS } from '../../core/labels';
 import { WEEKDAYS } from '../../core/domain/schedule';
-import { GoalSettings, Plan } from '../../core/models/profile.model';
+import { GoalSettings, Plan } from '@shared/profile.model';
 import { MacroDonut } from '../../shared/macro-donut/macro-donut';
 import { StatTile } from '../../shared/stat-tile/stat-tile';
 

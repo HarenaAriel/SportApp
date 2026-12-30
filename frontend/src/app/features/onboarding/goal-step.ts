@@ -1,17 +1,18 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { GoalOptionsResponse } from '@shared/api.model';
+import { GoalId } from '@shared/catalog.model';
 import { CatalogStore } from '../../core/data/catalog.store';
-import { bmi } from '../../core/domain/bmi';
-import { isGoalAvailable } from '../../core/domain/plan-builder';
-import { GoalId } from '../../core/models/catalog.model';
+import { BMI_LABELS } from '../../core/labels';
 import { OnboardingModel } from './onboarding.model';
 
 @Component({
   selector: 'app-goal-step',
-  imports: [FormField, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [DecimalPipe, FormField, MatFormFieldModule, MatIconModule, MatInputModule],
   templateUrl: './goal-step.html',
   styleUrl: './goal-step.scss',
 })
@@ -19,15 +20,14 @@ export class GoalStep {
   private readonly catalog = inject(CatalogStore);
 
   readonly form = input.required<FieldTree<OnboardingModel>>();
+  readonly options = input.required<GoalOptionsResponse>();
   readonly goalSelected = output<GoalId>();
 
-  protected readonly goals = computed(() => {
-    const height = this.form().heightCm().value();
-    const weight = this.form().weightKg().value();
-    const current = height && weight ? bmi(weight, height) : null;
-    return this.catalog.catalog().goals.map((goal) => ({
+  protected readonly bmiLabel = computed(() => BMI_LABELS[this.options().bmiCategory]);
+  protected readonly goals = computed(() =>
+    this.catalog.catalog().goals.map((goal) => ({
       ...goal,
-      available: current === null || isGoalAvailable(goal.id, current),
-    }));
-  });
+      available: this.options().goals.some((o) => o.goalId === goal.id && o.available),
+    })),
+  );
 }

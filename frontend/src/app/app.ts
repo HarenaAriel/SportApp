@@ -5,7 +5,6 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CatalogStore } from './core/data/catalog.store';
-import { LegacyProfileImporter } from './core/data/legacy-profile.importer';
 import { ProfileStore } from './core/data/profile.store';
 import { ThemeService } from './core/theme.service';
 
@@ -25,7 +24,6 @@ import { ThemeService } from './core/theme.service';
 })
 export class App {
   private readonly catalog = inject(CatalogStore);
-  private readonly importer = inject(LegacyProfileImporter);
   private readonly router = inject(Router);
   protected readonly profiles = inject(ProfileStore);
   protected readonly theme = inject(ThemeService);
@@ -33,7 +31,6 @@ export class App {
   protected readonly data = resource({
     loader: async () => {
       await Promise.all([this.catalog.load(), this.profiles.load()]);
-      await this.importer.run();
       return true;
     },
   });
