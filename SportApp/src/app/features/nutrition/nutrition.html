@@ -1,0 +1,74 @@
+<div class="page">
+  <section class="hero">
+    <h1>Nutrition</h1>
+    <p>{{ goal().nutritionSummary }}</p>
+  </section>
+
+  <section class="surface">
+    <h2>Vos objectifs quotidiens</h2>
+    <app-macro-donut [macros]="targets()" />
+    <p class="muted">
+      Estimation (Mifflin-St Jeor), maintien ≈ {{ targets().maintenance }} kcal. Suivez votre
+      évolution 2 à 3 semaines avant d’ajuster.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Menu de la semaine</h2>
+    <mat-tab-group [selectedIndex]="todayIndex" mat-stretch-tabs="false">
+      @for (day of menu(); track day.label) {
+        <mat-tab [label]="day.label">
+          <div class="grid meals">
+            @for (meal of day.meals; track $index) {
+              <article class="surface">
+                <span class="chip">{{ meal.label }}</span>
+                <h3>{{ meal.name }}</h3>
+                <ul>
+                  @for (ingredient of meal.ingredients; track ingredient.name) {
+                    <li><span>{{ ingredient.name }}</span> <span>{{ ingredient.grams }} g</span></li>
+                  }
+                </ul>
+                <p class="macros">
+                  <strong>{{ meal.macros.calories }} kcal</strong> · P {{ meal.macros.proteinG }} g ·
+                  G {{ meal.macros.carbsG }} g · L {{ meal.macros.fatG }} g
+                </p>
+              </article>
+            }
+          </div>
+          <p>
+            <strong>Total : {{ day.total.calories | number }} kcal</strong> · P
+            {{ day.total.proteinG }} g · G {{ day.total.carbsG }} g · L {{ day.total.fatG }} g
+          </p>
+          @if (day.topUpCalories) {
+            <p>
+              <strong>Complément :</strong> environ {{ day.topUpCalories }} kcal en glucides et
+              bonnes graisses (riz, pain, fruit, noix…).
+            </p>
+          }
+        </mat-tab>
+      }
+    </mat-tab-group>
+  </section>
+
+  <section class="surface">
+    <h2>Conseils</h2>
+    <ul class="advice">
+      @for (advice of goal().advice; track advice) {
+        <li><mat-icon aria-hidden="true">check_circle</mat-icon> {{ advice }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Aliments recommandés à Maurice</h2>
+    <div class="grid">
+      @for (group of foodGuide.groups; track group.name) {
+        <article class="surface">
+          <mat-icon class="group-icon" aria-hidden="true">{{ group.icon }}</mat-icon>
+          <h3>{{ group.name }}</h3>
+          <p class="muted">{{ group.foods }}</p>
+        </article>
+      }
+    </div>
+  </section>
+</div>

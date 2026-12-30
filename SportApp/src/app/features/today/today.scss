@@ -1,0 +1,11 @@
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.controls {
+  margin-top: 12px;
+
+  button[matIconButton] {
+    color: inherit;
+  }
+}

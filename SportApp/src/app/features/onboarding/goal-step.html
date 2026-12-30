@@ -1,0 +1,39 @@
+<fieldset>
+  <legend>Quel est votre objectif ?</legend>
+  <div class="grid">
+    @for (goal of goals(); track goal.id) {
+      <button
+        type="button"
+        class="goal"
+        [class.selected]="form().goalId().value() === goal.id"
+        [attr.aria-pressed]="form().goalId().value() === goal.id"
+        [disabled]="!goal.available"
+        (click)="goalSelected.emit(goal.id)"
+      >
+        <mat-icon aria-hidden="true">{{ goal.icon }}</mat-icon>
+        <strong>{{ goal.name }}</strong>
+        <span>{{ goal.tagline }}</span>
+        <small>
+          {{ goal.available ? goal.description : 'Non proposé quand l’IMC est inférieur à 18,5.' }}
+        </small>
+      </button>
+    }
+  </div>
+</fieldset>
+
+<div class="form-grid">
+  @if (form().goalId().value() !== 'musculation') {
+    <mat-form-field appearance="outline">
+      <mat-label>Poids visé</mat-label>
+      <input matInput type="number" step="0.5" [formField]="form().targetWeightKg" />
+      <span matTextSuffix>kg</span>
+      <mat-error>{{ form().targetWeightKg().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+  }
+
+  <mat-form-field appearance="outline">
+    <mat-label>Début du programme</mat-label>
+    <input matInput type="date" [formField]="form().startDate" />
+    <mat-error>{{ form().startDate().errors()[0]?.message }}</mat-error>
+  </mat-form-field>
+</div>

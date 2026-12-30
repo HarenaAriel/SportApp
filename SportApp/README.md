@@ -1,65 +1,46 @@
 # SportApp
 
-Single-user fitness web app (French UI) with three 8 to 16 week programs: lose fat, build muscle, and strength training only. No backend, database or login.
+Fitness web app (French UI) for several local profiles. Each profile gets a training and nutrition program computed from its BMI, goal and experience.
 
-- `public/data.json`: exercises, meals, programs and food guide. Edit this file to change the content.
-- Profile, measurements and session logs are stored in the browser's `localStorage`, with JSON export and import on the profile page.
-- Calorie targets are estimates (Mifflin-St Jeor) and are not medical advice.
+## Run
+
+```bash
+npm start          # API on port 3000 and the app on http://localhost:4200
+npm run build      # production build
+npm run serve:prod # serves the build and the API on http://localhost:4200
+npm test           # plan logic and database tests
+npm run lint
+npm run typecheck:server
+```
+
+## Data
+
+`Data.json` is the single source of truth: the catalog (exercises, foods, meals, goals) **and** the profiles with their measurements and session logs.
+
+> Profiles contain personal health data. Check `Data.json` before committing it.
+
+- Only `server/` reads or writes the file. Writes are queued and replace the file atomically.
+- In the app, only `core/data/database.service.ts` talks to the server.
+- `npm run data:import` refreshes food nutrients from USDA FoodData Central and checks exercise sources. Profiles are left untouched.
+
+The server has no authentication and only listens on `127.0.0.1`. Do not expose it to a network.
+
+## Structure
+
+```
+server/            local API over Data.json
+tools/             catalog import
+src/app/core/      models, data access, plan and nutrition rules
+src/app/shared/    reusable components
+src/app/features/  one folder per screen
+```
+
+## Sources and licences
+
+- Exercise data: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain), translated into French. Its photos are **not** used, their rights are unclear.
+- Nutrients: [USDA FoodData Central](https://fdc.nal.usda.gov/) (CC0).
+- Illustrations and logo: made for this app. Fonts and icons: Space Grotesk and Material Icons, bundled locally.
+
+Programs and calorie targets are estimates, not medical advice.
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
-
-## Development server
-
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

@@ -1,0 +1,42 @@
+<h3>{{ goal().name }} : votre programme personnalisé</h3>
+
+<div class="tiles">
+  <app-stat-tile
+    icon="monitor_weight"
+    label="IMC"
+    [value]="(plan().bmi | number: '1.0-1') ?? ''"
+    [hint]="bmiLabel()"
+  />
+  <app-stat-tile icon="schedule" label="Durée" [value]="plan().durationWeeks + ' semaines'" />
+  <app-stat-tile
+    icon="fitness_center"
+    label="Séances"
+    [value]="week().length + ' / semaine'"
+  />
+</div>
+
+<div class="columns">
+  <section>
+    <h4>Nutrition quotidienne</h4>
+    <app-macro-donut [macros]="plan().targets" />
+  </section>
+
+  <section>
+    <h4>Semaine type</h4>
+    <ul>
+      @for (item of week(); track item.label + item.session.id) {
+        <li>
+          <strong>{{ item.label }}</strong>
+          <span>{{ item.session.name }}{{ item.session.optional ? ' (facultatif)' : '' }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+</div>
+
+<h4>Pourquoi ce programme</h4>
+<ul class="notes">
+  @for (note of plan().notes; track note) {
+    <li>{{ note }}</li>
+  }
+</ul>

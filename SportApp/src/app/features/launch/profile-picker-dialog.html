@@ -1,0 +1,50 @@
+<header class="header">
+  <img src="logo.svg" alt="" width="48" height="48" />
+  <div>
+    <h2 mat-dialog-title>Bienvenue sur SportApp</h2>
+    <p>Choisissez votre profil ou créez-en un.</p>
+  </div>
+</header>
+
+<mat-dialog-content class="columns">
+  <section aria-labelledby="existing-title">
+    <h3 id="existing-title">Profils</h3>
+    <ul>
+      @for (item of profiles(); track item.profile.id) {
+        <li>
+          <button type="button" class="profile" (click)="open(item.profile)">
+            <span class="avatar" aria-hidden="true">{{ item.profile.name.charAt(0) }}</span>
+            <span class="details">
+              <strong>{{ item.profile.name }}</strong>
+              <small>{{ item.goal }} · {{ item.profile.plan.durationWeeks }} semaines</small>
+            </span>
+          </button>
+          <button
+            matIconButton
+            type="button"
+            (click)="remove(item.profile)"
+            [attr.aria-label]="'Supprimer ' + item.profile.name"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </li>
+      } @empty {
+        <li class="muted">Aucun profil pour le moment.</li>
+      }
+    </ul>
+  </section>
+
+  <section class="create" aria-labelledby="create-title">
+    <h3 id="create-title">Nouveau profil</h3>
+    <form [formRoot]="createForm" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>Nom d’utilisateur</mat-label>
+        <input matInput autocomplete="off" [formField]="createForm.name" />
+        <mat-error>{{ createForm.name().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+      <button matButton="filled" type="submit">
+        <mat-icon>person_add</mat-icon> Créer le profil
+      </button>
+    </form>
+  </section>
+</mat-dialog-content>

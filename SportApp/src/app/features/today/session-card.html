@@ -1,0 +1,75 @@
+<article class="surface">
+  <header class="row">
+    <h2>{{ session().name }}</h2>
+    <span class="chip">
+      <mat-icon>timer</mat-icon> {{ session().durationMin }}–{{ session().durationMax }} min
+    </span>
+    @if (session().optional) {
+      <span class="chip">Facultatif</span>
+    }
+  </header>
+
+  @if (session().kind === 'strength') {
+    <p class="tip"><strong>Échauffement :</strong> {{ warmUp() }}</p>
+  }
+
+  <ul>
+    @for (item of session().exercises; track item.exerciseId) {
+      <li>
+        <app-illustration [kind]="item.exercise.kind" />
+        <div class="info">
+          <strong>{{ item.exercise.name }}</strong>
+          @if (session().kind === 'strength') {
+            <span>{{ item.sets }} × {{ item.reps }} · repos {{ item.restSeconds }} s</span>
+          } @else {
+            <span>{{ item.reps }}</span>
+          }
+          <span class="muted">{{ item.exercise.muscles }}</span>
+          <details>
+            <summary>Comment faire</summary>
+            <ol>
+              @for (step of item.exercise.instructions; track step) {
+                <li class="step">{{ step }}</li>
+              }
+            </ol>
+          </details>
+        </div>
+        @if (item.exercise.equipment === 'dumbbell') {
+          <label class="load">
+            <input
+              #load
+              type="number"
+              min="0"
+              step="0.5"
+              inputmode="decimal"
+              [value]="item.load ?? ''"
+              [placeholder]="item.lastLoad ?? '–'"
+              [disabled]="locked()"
+              (change)="saveLoad(item.exerciseId, load)"
+              [attr.aria-label]="'Charge en kg pour ' + item.exercise.name"
+            />
+            kg
+          </label>
+        }
+      </li>
+    }
+  </ul>
+
+  @if (session().kind === 'strength') {
+    <p class="tip"><strong>Retour au calme :</strong> {{ coolDown() }}</p>
+  }
+
+  @if (session().done) {
+    <button matButton="tonal" (click)="profiles.setDone(date(), session().id, false)">
+      <mat-icon>check_circle</mat-icon> Terminée (annuler)
+    </button>
+  } @else {
+    <button
+      matButton="filled"
+      [disabled]="locked()"
+      (click)="profiles.setDone(date(), session().id, true)"
+    >
+      <mat-icon>check</mat-icon> Marquer comme terminée
+    </button>
+  }
+</article>

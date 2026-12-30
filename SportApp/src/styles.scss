@@ -1,0 +1,150 @@
+@use './styles/theme';
+
+:root {
+  --app-gradient: linear-gradient(135deg, #4f46e5 0%, #4338ca 55%, #312e81 100%);
+  --app-accent: #e8684a;
+  --app-shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 8px 24px rgb(15 23 42 / 6%);
+  --app-protein: var(--mat-sys-primary);
+  --app-carbs: var(--app-accent);
+  --app-fat: #d9a404;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font: var(--mat-sys-headline-medium);
+  font-weight: 700;
+}
+
+h2 {
+  font: var(--mat-sys-title-large);
+  font-weight: 700;
+}
+
+/* Feature components are block containers, not inline text. */
+app-body-step,
+app-goal-step,
+app-session-card,
+app-measurement-form,
+app-weight-chart {
+  display: block;
+}
+
+/* Shared layout primitives used across pages. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.surface {
+  padding: 20px;
+  border-radius: var(--mat-sys-corner-large);
+  background: var(--mat-sys-surface-container-lowest);
+  box-shadow: var(--app-shadow);
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 28px;
+  border-radius: var(--mat-sys-corner-large);
+  background: var(--app-gradient);
+  color: #fff;
+  box-shadow: var(--app-shadow);
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: -80px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(232 104 74 / 75%), transparent 70%);
+    pointer-events: none;
+  }
+
+  p {
+    margin: 6px 0 0;
+    opacity: 0.9;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 4px 16px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font: var(--mat-sys-label-large);
+
+  .mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.hero .chip {
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+}

@@ -1,40 +1,64 @@
-<mat-toolbar class="toolbar">
-  <mat-icon>exercise</mat-icon>
-  <span>SportApp</span>
-</mat-toolbar>
+<header class="bar">
+  <a class="brand" [routerLink]="profiles.active() ? '/programme' : '/'">
+    <img src="logo.svg" alt="" width="36" height="36" />
+    <span>SportApp</span>
+  </a>
 
-@if (store.user()) {
-  <nav
-    mat-tab-nav-bar
-    disablePagination
-    [tabPanel]="panel"
-    mat-stretch-tabs="false"
-    mat-align-tabs="center"
+  @if (profiles.active()) {
+    <nav class="top-nav" aria-label="Navigation principale">
+      @for (link of links; track link.path) {
+        <a matButton [routerLink]="link.path" routerLinkActive="active">
+          <mat-icon>{{ link.icon }}</mat-icon> {{ link.label }}
+        </a>
+      }
+    </nav>
+  }
+
+  <span class="spacer"></span>
+
+  <button
+    matIconButton
+    (click)="theme.toggle()"
+    [attr.aria-label]="theme.dark() ? 'Passer en mode clair' : 'Passer en mode sombre'"
   >
+    <mat-icon>{{ theme.dark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+
+  @if (profiles.active(); as profile) {
+    <button class="avatar" [matMenuTriggerFor]="menu" [attr.aria-label]="'Profil de ' + profile.name">
+      {{ profile.name.charAt(0) }}
+    </button>
+    <mat-menu #menu="matMenu">
+      <a mat-menu-item routerLink="/profil"><mat-icon>person</mat-icon> Mon profil</a>
+      <button mat-menu-item (click)="switchProfile()">
+        <mat-icon>switch_account</mat-icon> Changer de profil
+      </button>
+    </mat-menu>
+  }
+</header>
+
+<main class="content">
+  @if (data.hasValue()) {
+    <router-outlet />
+  } @else if (data.error()) {
+    <div class="page status">
+      <mat-icon>cloud_off</mat-icon>
+      <h2>Base de données inaccessible</h2>
+      <p class="muted">Lancez l’application avec « npm start » puis réessayez.</p>
+      <button matButton="filled" (click)="data.reload()">Réessayer</button>
+    </div>
+  } @else {
+    <div class="page status"><mat-spinner aria-label="Chargement" /></div>
+  }
+</main>
+
+@if (profiles.active()) {
+  <nav class="bottom-nav" aria-label="Navigation mobile">
     @for (link of links; track link.path) {
-      <a
-        mat-tab-link
-        [routerLink]="link.path"
-        routerLinkActive
-        #active="routerLinkActive"
-        [active]="active.isActive"
-      >
+      <a [routerLink]="link.path" routerLinkActive="active">
         <mat-icon>{{ link.icon }}</mat-icon>
-        <span class="nav-label">{{ link.label }}</span>
+        <span>{{ link.label }}</span>
       </a>
     }
   </nav>
 }
-
-<mat-tab-nav-panel #panel>
-  <main class="page">
-    @if (catalog.hasValue()) {
-      <router-outlet />
-    } @else if (catalog.error()) {
-      <p>Impossible de charger les données.</p>
-      <button matButton="filled" (click)="catalog.reload()">Réessayer</button>
-    } @else {
-      <mat-spinner aria-label="Chargement" />
-    }
-  </main>
-</mat-tab-nav-panel>

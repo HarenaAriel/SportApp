@@ -1,0 +1,44 @@
+<div class="page">
+  <section class="hero">
+    <h1>{{ title() }}</h1>
+    <p>Trois étapes pour construire un programme adapté.</p>
+  </section>
+
+  <section class="surface">
+    <mat-stepper linear #stepper>
+      <mat-step label="Vos informations" [completed]="bodyValid()">
+        <app-body-step [form]="form" />
+        <div class="row">
+          <a matButton routerLink="/">Annuler</a>
+          <button matButton="filled" matStepperNext [disabled]="!bodyValid()" (click)="prepareGoal()">
+            Continuer
+          </button>
+        </div>
+      </mat-step>
+
+      <mat-step label="Votre objectif" [completed]="goalValid()">
+        <ng-template matStepContent>
+          <app-goal-step [form]="form" (goalSelected)="selectGoal($event)" />
+          <div class="row">
+            <button matButton matStepperPrevious>Retour</button>
+            <button matButton="filled" matStepperNext [disabled]="!goalValid()">
+              Calculer mon programme
+            </button>
+          </div>
+        </ng-template>
+      </mat-step>
+
+      <mat-step label="Votre programme">
+        @if (result(); as value) {
+          <app-plan-summary [plan]="value.plan" [settings]="value.goal" />
+          <div class="row">
+            <button matButton matStepperPrevious>Modifier</button>
+            <button matButton="filled" (click)="save()">
+              <mat-icon>check</mat-icon> Valider et commencer
+            </button>
+          </div>
+        }
+      </mat-step>
+    </mat-stepper>
+  </section>
+</div>

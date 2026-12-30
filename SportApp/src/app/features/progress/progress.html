@@ -1,94 +1,73 @@
-<h1>Mes progrès</h1>
+<div class="page">
+  <section class="hero">
+    <h1>Mes progrès</h1>
+    <p>Pesez-vous le dimanche matin et fiez-vous à la tendance, pas à une seule pesée.</p>
+  </section>
 
-<div class="stats">
-  <mat-card appearance="outlined">
-    <mat-card-content>Départ <strong>{{ summary().start | number: '1.0-1' }} kg</strong></mat-card-content>
-  </mat-card>
-  <mat-card appearance="outlined">
-    <mat-card-content>
-      Actuel <strong>{{ summary().current | number: '1.0-1' }} kg</strong>
-      <div>{{ summary().change > 0 ? '+' : '' }}{{ summary().change | number: '1.0-1' }} kg</div>
-    </mat-card-content>
-  </mat-card>
-  <mat-card appearance="outlined">
-    <mat-card-content>Objectif <strong>{{ summary().target | number: '1.0-1' }} kg</strong></mat-card-content>
-  </mat-card>
-  @if (summary().waist; as waist) {
-    <mat-card appearance="outlined">
-      <mat-card-content>
-        Tour de taille <strong>{{ waist | number: '1.0-1' }} cm</strong>
-        @if (summary().waistChange !== null) {
-          <div>
-            {{ summary().waistChange! > 0 ? '+' : '' }}{{ summary().waistChange | number: '1.0-1' }} cm
-          </div>
-        }
-      </mat-card-content>
-    </mat-card>
+  @if (shouldRecalculate()) {
+    <section class="surface row">
+      <mat-icon aria-hidden="true">autorenew</mat-icon>
+      <span>Votre poids a changé : mettez à jour votre programme.</span>
+      <a matButton="filled" routerLink="/profil/modifier">Recalculer</a>
+    </section>
   }
-</div>
 
-@if (weekReview(); as review) {
-  <h2>Semaine {{ review.week }}</h2>
-  <p>Séances de musculation : {{ review.strength.done }} / {{ review.strength.planned }}</p>
-  @if (review.walking.planned) {
-    <p>Marches : {{ review.walking.done }} / {{ review.walking.planned }}</p>
-  }
-}
-
-<h2>Nouvelle mesure</h2>
-<p class="notice">
-  Pesez-vous le dimanche matin dans les mêmes conditions. Mesurez le tour de taille au début puis
-  toutes les 4 semaines. Fiez-vous à la tendance, pas à une seule pesée.
-</p>
-<form [formRoot]="measurementForm" novalidate>
-  <div class="grid">
-    <mat-form-field>
-      <mat-label>Date</mat-label>
-      <input matInput type="date" [formField]="measurementForm.date" />
-      <mat-error>{{ measurementForm.date().errors()[0]?.message }}</mat-error>
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Poids</mat-label>
-      <input matInput type="number" step="0.1" [formField]="measurementForm.weightKg" />
-      <span matTextSuffix>kg</span>
-      <mat-error>{{ measurementForm.weightKg().errors()[0]?.message }}</mat-error>
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Tour de taille (facultatif)</mat-label>
-      <input matInput type="number" step="0.5" [formField]="measurementForm.waistCm" />
-      <span matTextSuffix>cm</span>
-      <mat-error>{{ measurementForm.waistCm().errors()[0]?.message }}</mat-error>
-    </mat-form-field>
+  <div class="tiles">
+    <app-stat-tile
+      icon="monitor_weight"
+      label="Poids actuel"
+      [value]="(summary().current | number: '1.0-1') + ' kg'"
+      [hint]="summary().weightHint"
+    />
+    <app-stat-tile
+      icon="flag"
+      label="Objectif"
+      [value]="summary().target ? summary().target + ' kg' : 'Maintien'"
+    />
+    <app-stat-tile
+      icon="straighten"
+      label="Tour de taille"
+      [value]="summary().waist ? summary().waist + ' cm' : '–'"
+      [hint]="summary().waistHint"
+    />
   </div>
-  <button matButton="filled" type="submit">Ajouter</button>
-</form>
 
-@if (chart(); as c) {
-  <h2>Évolution du poids</h2>
-  <p>De {{ c.low | number: '1.0-1' }} à {{ c.high | number: '1.0-1' }} kg</p>
-  <svg class="chart" [attr.viewBox]="viewBox" role="img" aria-label="Courbe de poids">
-    <polyline [attr.points]="c.line" />
-    @for (point of c.points; track $index) {
-      <circle [attr.cx]="point.x" [attr.cy]="point.y" r="4" />
-    }
-  </svg>
-}
-
-<h2>Historique</h2>
-<ul class="exercises">
-  @for (m of history(); track m.date) {
-    <li>
-      <span>
-        {{ m.date | date: 'd MMM y' }} : <strong>{{ m.weightKg | number: '1.0-1' }} kg</strong>
-        @if (m.waistCm !== null) {
-          · {{ m.waistCm | number: '1.0-1' }} cm
-        }
-      </span>
-      <button matIconButton (click)="remove(m.date)" aria-label="Supprimer la mesure">
-        <mat-icon>delete</mat-icon>
-      </button>
-    </li>
-  } @empty {
-    <li>Aucune mesure.</li>
+  @if (weekReview(); as review) {
+    <section class="surface section">
+      <h2>Semaine {{ review.week }}</h2>
+      @for (row of review.rows; track row.label) {
+        <div>
+          <p>{{ row.label }} : {{ row.completed }} / {{ row.planned }}</p>
+          <mat-progress-bar [value]="row.percent" [attr.aria-label]="row.label" />
+        </div>
+      }
+    </section>
   }
-</ul>
+
+  <section class="surface section">
+    <h2>Nouvelle mesure</h2>
+    <app-measurement-form />
+  </section>
+
+  <section class="surface section">
+    <h2>Évolution du poids</h2>
+    <app-weight-chart [measurements]="profiles.measurements()" />
+    <ul>
+      @for (m of history(); track m.date) {
+        <li>
+          <span>
+            {{ m.date | date: 'd MMM y' }} · <strong>{{ m.weightKg | number: '1.0-1' }} kg</strong>
+            @if (m.waistCm !== null) {
+              · taille {{ m.waistCm | number: '1.0-1' }} cm
+            }
+          </span>
+          <button matIconButton (click)="remove(m.date)" aria-label="Supprimer la mesure">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </li>
+      } @empty {
+        <li class="muted">Aucune mesure.</li>
+      }
+    </ul>
+  </section>
+</div>

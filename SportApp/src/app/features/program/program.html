@@ -1,0 +1,126 @@
+<div class="page">
+  <section class="hero">
+    <h1>{{ goal().name }}</h1>
+    <p>{{ goal().description }}</p>
+    <div class="row chips">
+      <span class="chip"><mat-icon>schedule</mat-icon> {{ plan().durationWeeks }} semaines</span>
+      <span class="chip">
+        <mat-icon>event</mat-icon> Début le {{ profile().goal.startDate | date: 'd MMMM y' }}
+      </span>
+      <span class="chip">IMC {{ plan().bmi | number: '1.0-1' }} · {{ bmiLabel() }}</span>
+    </div>
+    <p>
+      @switch (status().state) {
+        @case ('upcoming') {
+          Le programme n’a pas encore commencé.
+        }
+        @case ('finished') {
+          Programme terminé, bravo ! Recalculez un nouvel objectif depuis votre profil.
+        }
+        @default {
+          Semaine {{ status().week }} sur {{ plan().durationWeeks }}
+        }
+      }
+    </p>
+    <mat-progress-bar [value]="progress()" aria-label="Avancement du programme" />
+    <p><a matButton="tonal" routerLink="/aujourdhui">Voir la séance du jour</a></p>
+  </section>
+
+  <div class="tiles">
+    <app-stat-tile
+      icon="local_fire_department"
+      label="Calories"
+      [value]="plan().targets.calories"
+      hint="kcal par jour"
+    />
+    <app-stat-tile
+      icon="egg_alt"
+      label="Protéines"
+      [value]="plan().targets.proteinG + ' g'"
+      hint="par jour"
+    />
+    <app-stat-tile
+      icon="monitor_weight"
+      label="Poids actuel"
+      [value]="(profiles.currentWeightKg() | number: '1.0-1') + ' kg'"
+      [hint]="
+        profile().goal.targetWeightKg
+          ? 'Objectif ' + profile().goal.targetWeightKg + ' kg'
+          : 'Maintien'
+      "
+    />
+  </div>
+
+  <section class="section">
+    <h2>Votre semaine</h2>
+    <div class="grid">
+      @for (day of week(); track day.day) {
+        <article class="surface day" [class.today]="day.day === todayIndex">
+          <h3>{{ day.label }}</h3>
+          @for (session of day.sessions; track session.id) {
+            <div class="row session">
+              <app-illustration [kind]="session.exercises[0].exercise.kind" />
+              <div>
+                <strong>{{ session.name }}</strong>
+                <div class="muted">
+                  {{ session.durationMin }} à {{ session.durationMax }} min
+                  {{ session.optional ? '· facultatif' : '' }}
+                </div>
+              </div>
+            </div>
+            <ul>
+              @for (item of session.exercises; track item.exerciseId) {
+                <li>
+                  <span>{{ item.exercise.name }}</span>
+                  <span class="muted">
+                    {{ session.kind === 'strength' ? item.sets + ' × ' : '' }}{{ item.reps }}
+                  </span>
+                </li>
+              }
+            </ul>
+          } @empty {
+            <p class="muted">Repos et récupération</p>
+          }
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Progression</h2>
+    <ol class="timeline">
+      @for (phase of phases(); track phase.fromWeek) {
+        <li [class.current]="phase.current" [attr.aria-current]="phase.current ? 'step' : null">
+          <span class="weeks">
+            @if (phase.fromWeek === phase.toWeek) {
+              S{{ phase.fromWeek }}
+            } @else {
+              S{{ phase.fromWeek }}–{{ phase.toWeek }}
+            }
+          </span>
+          <div>
+            <strong>{{ phase.title }}{{ phase.current ? ' · en cours' : '' }}</strong>
+            <div class="muted">{{ phase.advice }}</div>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section class="surface">
+    <h2>Adapté pour vous</h2>
+    <ul>
+      @for (note of plan().notes; track note) {
+        <li>{{ note }}</li>
+      }
+    </ul>
+    <details>
+      <summary>Sources et références</summary>
+      <ul>
+        @for (source of sources; track source.url) {
+          <li><a [href]="source.url" target="_blank" rel="noopener">{{ source.label }}</a></li>
+        }
+      </ul>
+    </details>
+  </section>
+</div>

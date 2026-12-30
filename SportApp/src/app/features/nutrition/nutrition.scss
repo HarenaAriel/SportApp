@@ -1,0 +1,59 @@
+.meals {
+  padding: 16px 2px;
+}
+
+article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  h3 {
+    font: var(--mat-sys-title-medium);
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+article ul {
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 2px 0;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.macros {
+  margin-top: auto !important;
+}
+
+.advice {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 8px;
+    padding: 4px 0;
+  }
+
+  mat-icon {
+    flex: none;
+    color: var(--mat-sys-primary);
+  }
+}
+
+.group-icon {
+  color: var(--app-accent);
+}

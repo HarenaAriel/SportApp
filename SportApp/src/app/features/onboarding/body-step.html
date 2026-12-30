@@ -1,0 +1,61 @@
+<div class="form-grid">
+  <mat-form-field appearance="outline">
+    <mat-label>Sexe</mat-label>
+    <mat-select [formField]="form().sex">
+      <mat-option value="male">Homme</mat-option>
+      <mat-option value="female">Femme</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Âge</mat-label>
+    <input matInput type="number" [formField]="form().age" />
+    <span matTextSuffix>ans</span>
+    <mat-error>{{ form().age().errors()[0]?.message }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Taille</mat-label>
+    <input matInput type="number" [formField]="form().heightCm" />
+    <span matTextSuffix>cm</span>
+    <mat-error>{{ form().heightCm().errors()[0]?.message }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Poids</mat-label>
+    <input matInput type="number" step="0.1" [formField]="form().weightKg" />
+    <span matTextSuffix>kg</span>
+    <mat-error>{{ form().weightKg().errors()[0]?.message }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Tour de taille (facultatif)</mat-label>
+    <input matInput type="number" step="0.5" [formField]="form().waistCm" />
+    <span matTextSuffix>cm</span>
+    <mat-error>{{ form().waistCm().errors()[0]?.message }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Activité (entraînement compris)</mat-label>
+    <mat-select [formField]="form().activityLevel">
+      <mat-option value="sedentary">Sédentaire</mat-option>
+      <mat-option value="light">Légère (1 à 3 séances / semaine)</mat-option>
+      <mat-option value="moderate">Modérée (3 à 5 séances / semaine)</mat-option>
+      <mat-option value="active">Élevée (6 à 7 séances / semaine)</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Expérience en musculation</mat-label>
+    <mat-select [formField]="form().experience">
+      <mat-option value="beginner">Débutant (moins de 6 mois)</mat-option>
+      <mat-option value="intermediate">Intermédiaire (6 mois et plus)</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<p aria-live="polite">
+  @if (bmi(); as result) {
+    <span class="chip">IMC {{ result.value.toLocaleString('fr') }} · {{ result.label }}</span>
+  }
+</p>

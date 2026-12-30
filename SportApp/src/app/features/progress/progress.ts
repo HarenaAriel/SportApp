@@ -1,139 +1,98 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { form, FormField, FormRoot, max, min, required, validate } from '@angular/forms/signals';
+import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { CatalogService } from '../../core/catalog.service';
-import { addDays, programStatus, toIsoDate } from '../../core/schedule';
-import { UserStore } from '../../core/user-store';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { RouterLink } from '@angular/router';
+import { ProfileStore } from '../../core/data/profile.store';
+import { addDays, programStatus, toIsoDate } from '../../core/domain/schedule';
+import { confirm } from '../../shared/confirm-dialog/confirm-dialog';
+import { StatTile } from '../../shared/stat-tile/stat-tile';
+import { MeasurementForm } from './measurement-form';
+import { WeightChart } from './weight-chart';
 
-const CHART_WIDTH = 600;
-const CHART_HEIGHT = 200;
-const CHART_PADDING = 8;
+/** Weight change since the plan was computed after which it should be refreshed. */
+const RECALCULATE_AFTER_KG = 3;
 
 @Component({
   selector: 'app-progress',
   imports: [
     DatePipe,
     DecimalPipe,
-    FormField,
-    FormRoot,
+    RouterLink,
     MatButtonModule,
-    MatCardModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
+    MatProgressBarModule,
+    StatTile,
+    MeasurementForm,
+    WeightChart,
   ],
   templateUrl: './progress.html',
+  styleUrl: './progress.scss',
 })
 export class Progress {
-  private readonly catalog = inject(CatalogService);
-  protected readonly store = inject(UserStore);
-  protected readonly today = toIsoDate(new Date());
-  protected readonly viewBox = `0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`;
-
-  private readonly model = signal(this.emptyMeasurement());
-  protected readonly measurementForm = form(
-    this.model,
-    (path) => {
-      required(path.date, { message: 'Date requise' });
-      validate(path.date, ({ value }) =>
-        value() > this.today
-          ? { kind: 'future', message: 'La date est dans le futur' }
-          : undefined,
-      );
-      required(path.weightKg, { message: 'Poids requis' });
-      min(path.weightKg, 35, { message: 'Minimum 35 kg' });
-      max(path.weightKg, 300, { message: 'Maximum 300 kg' });
-      min(path.waistCm, 40, { message: 'Minimum 40 cm' });
-      max(path.waistCm, 200, { message: 'Maximum 200 cm' });
-    },
-    {
-      submission: {
-        action: async () => {
-          const { date, weightKg, waistCm } = this.model();
-          this.store.saveMeasurement({ date, weightKg: weightKg!, waistCm });
-          this.measurementForm().reset(this.emptyMeasurement());
-        },
-      },
-    },
-  );
+  private readonly dialog = inject(MatDialog);
+  protected readonly profiles = inject(ProfileStore);
+  private readonly profile = computed(() => this.profiles.active()!);
 
   protected readonly summary = computed(() => {
-    const measurements = this.store.measurements();
+    const measurements = this.profiles.measurements();
     const waists = measurements.filter((m) => m.waistCm !== null);
-    const start = measurements[0]?.weightKg;
-    const current = this.store.currentWeightKg();
+    const current = this.profiles.currentWeightKg();
+    const change = current - (measurements[0]?.weightKg ?? current);
+    const waistChange = waists.length > 1 ? waists.at(-1)!.waistCm! - waists[0].waistCm! : null;
+    const signed = (value: number, unit: string) =>
+      `${value > 0 ? '+' : ''}${value.toLocaleString('fr', { maximumFractionDigits: 1 })} ${unit}`;
+
     return {
-      start: start ?? current,
       current,
-      target: this.store.user()!.targetWeightKg,
-      change: current - (start ?? current),
-      waist: this.store.currentWaistCm(),
-      waistChange: waists.length > 1 ? waists.at(-1)!.waistCm! - waists[0].waistCm! : null,
+      weightHint: `${signed(change, 'kg')} depuis le début`,
+      target: this.profile().goal.targetWeightKg,
+      waist: this.profiles.currentWaistCm(),
+      waistHint: waistChange === null ? 'Mesurez toutes les 4 semaines' : signed(waistChange, 'cm'),
     };
   });
 
-  protected readonly history = computed(() => [...this.store.measurements()].reverse());
-
-  protected readonly chart = computed(() => {
-    const data = this.store.measurements();
-    if (data.length < 2) return null;
-    const weights = data.map((m) => m.weightKg);
-    const low = Math.min(...weights);
-    const range = Math.max(...weights) - low || 1;
-    const times = data.map((m) => Date.parse(m.date));
-    const span = times.at(-1)! - times[0];
-    const points = data.map((m, i) => ({
-      x: CHART_PADDING + ((times[i] - times[0]) / span) * (CHART_WIDTH - 2 * CHART_PADDING),
-      y:
-        CHART_HEIGHT -
-        CHART_PADDING -
-        ((m.weightKg - low) / range) * (CHART_HEIGHT - 2 * CHART_PADDING),
-    }));
-    return {
-      points,
-      line: points.map((p) => `${p.x},${p.y}`).join(' '),
-      low,
-      high: low + range,
-    };
-  });
+  protected readonly shouldRecalculate = computed(
+    () =>
+      Math.abs(this.profiles.currentWeightKg() - this.profile().body.weightKg) >=
+      RECALCULATE_AFTER_KG,
+  );
 
   /** Required sessions completed during the current program week. */
   protected readonly weekReview = computed(() => {
-    const user = this.store.user()!;
-    const program = this.catalog.program(user.programId);
-    const status = programStatus(user.startDate, program.durationWeeks, this.today);
+    const { goal, plan, sessionLogs } = this.profile();
+    const status = programStatus(goal.startDate, plan.durationWeeks, toIsoDate());
     if (status.state !== 'active') return null;
 
-    const from = addDays(user.startDate, (status.week - 1) * 7);
+    const from = addDays(goal.startDate, (status.week - 1) * 7);
     const to = addDays(from, 6);
-    const done = this.store.sessions().filter((s) => s.done && s.date >= from && s.date <= to);
+    const done = sessionLogs.filter((l) => l.done && l.date >= from && l.date <= to);
 
-    const count = (strength: boolean) => {
-      const sessions = program.sessions.filter(
+    const count = (label: string, strength: boolean) => {
+      const sessions = plan.sessions.filter(
         (s) => !s.optional && (s.kind === 'strength') === strength,
       );
-      return {
-        planned: sessions.reduce((total, s) => total + s.days.length, 0),
-        done: done.filter((log) => sessions.some((s) => s.id === log.sessionId)).length,
-      };
+      const planned = sessions.reduce((total, s) => total + s.days.length, 0);
+      const completed = done.filter((l) => sessions.some((s) => s.id === l.sessionId)).length;
+      return { label, planned, completed, percent: planned ? (completed / planned) * 100 : 0 };
     };
-    return { week: status.week, strength: count(true), walking: count(false) };
+
+    return {
+      week: status.week,
+      rows: [count('Musculation', true), count('Marches', false)].filter((r) => r.planned),
+    };
   });
 
-  protected remove(date: string): void {
-    if (confirm('Supprimer cette mesure ?')) this.store.removeMeasurement(date);
-  }
+  protected readonly history = computed(() => [...this.profiles.measurements()].reverse());
 
-  private emptyMeasurement() {
-    return {
-      date: this.today,
-      weightKg: null as number | null,
-      waistCm: null as number | null,
-    };
+  protected async remove(date: string): Promise<void> {
+    const confirmed = await confirm(this.dialog, {
+      title: 'Supprimer la mesure ?',
+      message: 'Cette mesure sera effacée de votre historique.',
+      confirmLabel: 'Supprimer',
+    });
+    if (confirmed) await this.profiles.removeMeasurement(date);
   }
 }
